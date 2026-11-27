@@ -1,11 +1,9 @@
 {
-  "name": "chaye-tea-atlas",
-  "version": "1.0.0",
+  "name": "chaye-workspace",
   "private": true,
-  "type": "module",
   "scripts": {
-    "dev": "node server.mjs",
-    "start": "node server.mjs",
-    "check": "node --check dist/app.js && node --check dist/data.js && node scripts/check.mjs && node scripts/chapter-scroll-check.mjs && node scripts/brew-pixel-check.mjs"
+    "start": "npm --prefix tea-atlas start",
+    "dev": "npm --prefix tea-atlas run dev",
+    "check": "npm --prefix tea-atlas run check"
   }
 }
