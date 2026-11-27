@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>茶魂 · 茶叶</title>
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="scroll.css" />
+    <link rel="stylesheet" href="tea-spirits.css" />
+    <link rel="stylesheet" href="design.css" />
+    <link rel="stylesheet" href="tea-detail.css" />
+    <script defer src="assets/vendor/gsap.min.js"></script>
+    <meta name="description" content="转动茶魂人物卡，展开竹简，读茶的产地、工艺与记载。" />
+    <meta name="theme-color" content="#f8f5ed" />
+  </head>
+  <body class="spirit-detail-page">
+    <main class="spirit-detail">
+      <header class="detail-header"><a class="brand" href="./" aria-label="茶叶首页"><img class="brand-mark" src="assets/chaye-mark.svg" width="62" height="62" alt="" /><span class="brand-wordmark"><strong>茶叶</strong><small>CHAYE</small></span></a><a class="spirit-back" id="spirit-back" href="./">← 返回茶卷</a></header>
+      <div id="card-view" class="tea-study" hidden>
+        <section class="card-dial" aria-label="同类茶魂选卡圈">
+          <div class="orbit-stage" id="spirit-art" aria-describedby="orbit-help">
+            <div class="dial-landscape" aria-hidden="true"></div>
+            <div class="dial-track" aria-hidden="true"></div>
+          </div>
+          <div class="dial-controls">
+            <button id="dial-prev" type="button" aria-label="向左旋转卡圈">‹</button>
+            <span id="orbit-help"><b id="mansion-name"></b>拖动转圈 · 点卡换茶</span>
+            <button id="dial-next" type="button" aria-label="向右旋转卡圈">›</button>
+            <button id="scene-pause" type="button" aria-label="暂停画面动效" title="暂停画面动效">Ⅱ</button>
+          </div>
+        </section>
+        <section class="tea-shelf" aria-labelledby="spirit-title">
+          <div class="shelf-scenery" aria-hidden="true">
+            <svg viewBox="0 0 1000 667" preserveAspectRatio="none" class="spring-paint">
+              <image href="assets/blue-green-spring.webp" width="1000" height="667" preserveAspectRatio="none"/>
+              <g class="spring-current">
+                <path class="spring-glint" stroke-width="3.4" d="M825 193 C811 200 813 229 811 250 L810 286 Q809 298 798 303 C781 312 785 340 778 362 Q773 371 764 374 C749 386 753 416 743 438 Q741 456 730 464 C711 475 716 512 710 532"/>
+                <path class="spring-glint spring-fine" stroke-width="2.1" d="M821 196 C815 208 817 250 817 284 Q815 301 804 301 M802 311 C794 326 796 348 788 361 M773 381 C762 398 770 423 751 446 M743 468 C734 487 740 511 726 532"/>
+                <path class="spring-glint spring-fine" stroke-width="2.6" d="M638 597 Q616 601 607 612 T583 626 Q566 626 552 637"/>
+                <g stroke="#e3f6dc" stroke-width="2" fill="none">
+                  <ellipse class="spring-ripple" cx="714" cy="546" rx="28" ry="3.2"/>
+                  <ellipse class="spring-ripple" cx="706" cy="550" rx="33" ry="3.5" style="animation-delay:-1.4s"/>
+                </g>
+              </g>
+            </svg>
+          </div>
+          <p class="spirit-family" id="spirit-family"></p>
+          <h1 id="spirit-title" aria-live="polite" tabindex="-1">茶魂</h1>
+          <nav id="slip-shelf" class="slip-shelf" aria-label="选择竹简"></nav>
+          <p class="shelf-hint">点一枚竹简，展开阅读</p>
+        </section>
+      </div>
+      <section id="reader" hidden aria-labelledby="reader-title">
+        <div class="reader-bar">
+          <a id="close-slip" class="spirit-back" href="./">← 合简，返回角色卡</a>
+          <nav id="reader-nav" aria-label="切换竹简"></nav>
+        </div>
+        <article id="bamboo-book">
+          <div class="book-staves" aria-hidden="true"></div>
+          <div id="book-text"></div>
+        </article>
+      </section>
+      <p id="missing-tea" hidden>未找到这张茶魂卡。</p>
+    </main>
+    <script type="module" src="page-language.js"></script>
+    <script type="module" src="tea-detail.js"></script>
+  </body>
+</html>

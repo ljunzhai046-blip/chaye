@@ -1,0 +1,186 @@
+.spirit-detail-page {
+  --brass: #a38956;
+  --hairline: #485e452e;
+  background: radial-gradient(ellipse at 23% 46%, #faf9f0, transparent 56%), #f7f4eb;
+  color: #284b3e;
+}
+.spirit-detail { width: min(1500px, calc(100% - clamp(40px, 9vw, 164px))); padding: 24px 0 46px; }
+.spirit-detail [hidden] { display: none !important; }
+.detail-header { padding-bottom: 18px; border-color: var(--hairline); }
+.detail-header .brand-mark { width: 48px; height: 48px; }
+.spirit-back { gap: 8px; font-size: 15px; }
+.spirit-back:hover, .source-link:hover { color: #a44430; }
+.tea-study {
+  display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.03fr);
+  align-items: center; gap: clamp(22px,3.2vw,62px);
+  min-height: min(770px, calc(100svh - 120px)); padding-block: clamp(20px,3vh,45px);
+}
+.card-dial { min-width: 0; }
+.orbit-stage {
+  position: relative; isolation: isolate; width: min(100%, 700px); aspect-ratio: 1.04;
+  margin: auto; user-select: none; touch-action: pan-y; cursor: grab;
+}
+.orbit-stage.is-dragging, .orbit-stage.is-dragging a {cursor: grabbing;}
+.dial-landscape {
+  position: absolute; inset: 4%; pointer-events: none;
+  border-radius: 50%; background: #254443 var(--star-chart) center / 100% 100%;
+  border: 2px solid #95855e;
+  box-shadow: 0 0 0 3px #eee4cc, 0 0 0 4px #b09b735e, 0 14px 32px #35433927;
+}
+.dial-track {
+  position: absolute; inset: 12.3% 11.7%; border: 1px solid #e2d5a589;
+  border-radius: 50%; pointer-events: none;
+}
+.dial-track::before, .dial-track::after {
+  content: ''; position: absolute; border-radius: inherit;
+}
+.dial-track::before { inset: 6px; border: 1px dashed #d4be8b64; }
+.dial-track::after { inset: -6px; border: 1px solid #dacda04a; }
+.dial-card {
+  position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 21%;
+  aspect-ratio: 5 / 11; display: block; color: #344d3e; cursor: pointer;
+  border: 1px solid #ae9b6d; border-radius: 5px;
+  box-shadow: 0 4px 9px #67503525, 0 13px 30px #493c2722; background: #f5ecd6;
+}
+.dial-card > img, .botanical-card { width: 100%; height: 100%; display:block; border-radius: inherit; }
+.dial-card > img { object-fit: fill; }
+.dial-card.is-center { cursor: grab; }
+.dial-card:not(.is-center):is(:hover,:focus-visible) { outline: 4px solid #987345; outline-offset: 6px; }
+.dial-caption {
+  position: absolute; top: calc(100% + 5px); left: 50%; translate: -50% 0; white-space: nowrap;
+  background: #24433ef2; color:#fff5d5; border:1px solid #d3be8c9e;
+  font: 26px/1.3 var(--serif); letter-spacing: .04em; padding: 2px 9px;
+}
+.dial-card.is-center .dial-caption { display: none; }
+.dial-card.is-upper .dial-caption { top:auto; bottom:calc(100% + 5px); }
+.botanical-card {
+  display: grid; place-items: center; writing-mode: vertical-rl;
+  font: clamp(19px,2.7vw,40px)/1.5 var(--serif); letter-spacing: .16em;
+  color: var(--detail-ink); background: linear-gradient(#fff9,#fff8), var(--chapter-picture) center / cover;
+  border: 5px double #ab9669;
+}
+.dial-controls { display:flex; align-items:center; justify-content:center; gap:16px; margin-top:12px; }
+.dial-controls span, .shelf-hint, figcaption {font: 13px/1.6 var(--font-text); color:#616c5d; letter-spacing:.08em;}
+.dial-controls button {
+  width:44px;height:44px; border:1px solid var(--hairline); border-radius:50%;
+  background:transparent; font:24px/1 Georgia,serif; color:var(--ink);
+}
+.dial-controls button:is(:hover,:focus-visible) { background:#eae7d7; }
+#mansion-name {font: 16px var(--serif); color:#634d2c; padding-right:10px; margin-right:10px; border-right:1px solid #aa9468;}
+#scene-pause {font-size:16px;}
+.tea-shelf {
+  position:relative; isolation:isolate; min-width:0;
+  min-height:clamp(460px,40vw,660px);
+  display:flex; flex-direction:column; justify-content:center; align-items:flex-start;
+  padding:32px 0 clamp(65px,8vw,116px) clamp(12px,2.2vw,36px);
+}
+.shelf-scenery {position:absolute;z-index:-1;inset:0;pointer-events:none;}
+.spring-paint {
+  position:absolute;right:0;bottom:0;width:100%;height:auto;aspect-ratio:1000 / 667;
+  stroke:none; overflow:visible;
+  mask-image:linear-gradient(to bottom, transparent, black 12%, black 94%,transparent),linear-gradient(to right, transparent, black 10%, black 95%,transparent);
+  mask-composite:intersect;
+}
+.spring-current {fill:none; stroke-linecap:round; stroke-linejoin:round;}
+.spring-glint {
+  stroke:#ffffec; stroke-dasharray:6 13 2 17;
+  animation:spring-down 1.65s linear infinite;
+}
+.spring-fine { stroke:#f0fce5; animation-delay:-.6s; animation-duration:1.08s; }
+.spring-ripple {
+  transform-box:fill-box;transform-origin:center;
+  animation:spring-out 2.8s ease-out infinite;
+}
+@keyframes spring-down {to {stroke-dashoffset:-38;}}
+@keyframes spring-out {from {transform:scale(.28);opacity:.85;} to {transform:scale(1.4);opacity:0;}}
+.tea-study[data-still] .spring-current * {animation-play-state:paused;}
+.tea-shelf .spirit-family, .book-tea {
+  font: 14px/1.5 var(--serif); color:#99513b; letter-spacing:.18em;
+}
+.tea-shelf h1 { font-weight:500; font-size:clamp(38px,4.6vw,80px); letter-spacing:.06em; margin:.12em 0 .55em; }
+.slip-shelf {
+  position: relative; isolation:isolate; display:flex; gap:clamp(6px,1vw,18px);
+  align-items:stretch; padding: 8px 3px 12px; width:min(73%,470px);
+}
+.slip-shelf::before {
+  content:''; position:absolute; inset:17% 0 19%; z-index:-1;
+  border-block:4px double #6e5537; pointer-events:none;
+}
+.slip-shelf a {
+  --wood: #d8c498;
+  position:relative; flex:1; height:clamp(168px,15vw,235px); max-width:88px;
+  display:grid; place-items:center; color:#3d4835; border-radius:5px 5px 9px 9px;
+  border:1px solid #ad986d;
+  background:
+    repeating-linear-gradient(89deg,transparent 0 3px,#7059360a 3px 4px,transparent 4px 8px),
+    linear-gradient(90deg,#bda781 0,#e2d0ad 5%,#f2e5c9 16%,var(--wood) 86%,#ab9369 100%);
+  box-shadow: inset 0 2px 0 #fbf1d6, 2px 5px 5px #503d201c;
+  transition: transform .42s cubic-bezier(.2,.7,.25,1),box-shadow .42s;
+}
+.slip-shelf a:nth-child(even) {--wood:#d3c49a;}
+.slip-shelf a span { writing-mode:vertical-rl; font:clamp(20px,2vw,30px)/1 var(--serif); letter-spacing:.16em; }
+.slip-shelf a::before, .slip-shelf a::after {
+  content:''; position:absolute; left:8%; right:8%; height:5px;
+  border-radius:3px; background:linear-gradient(#795d3e,#b89e74 48%,#795d3e);
+  box-shadow:inset 3px 0 2px #574835,inset -3px 0 2px #574835;
+}
+.slip-shelf a::before { top:13%; } .slip-shelf a::after {bottom:14%;}
+.slip-shelf a:is(:hover,:focus-visible) {
+  transform: translateY(-9px) rotate(.8deg); box-shadow: 1px 11px 14px #664c292c;
+  color:#8a402a;
+}
+.shelf-hint {margin-top:13px;color:#3b493c;background:#f7f4ebde;padding:2px 6px;}
+.reader-bar {display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px 24px; padding:20px 0;}
+#reader-nav {display:flex; flex-wrap:wrap; column-gap:clamp(10px,2vw,30px);}
+#reader-nav a {display:grid;align-items:center;min-height:44px;font:15px var(--serif);border-bottom:1px solid transparent;}
+#reader-nav [aria-current] {color:#974b34;border-color:currentColor;}
+#bamboo-book {
+  isolation:isolate; position:relative; margin:6px auto 0; width:min(1160px,100%);
+  padding:clamp(55px,6vw,96px) clamp(24px,6.4vw,100px);
+  border-inline:clamp(6px,1vw,14px) solid #a9966b; border-radius:6px;
+  box-shadow: 2px 8px 24px #4b3a201e;
+}
+.book-staves {
+  position:absolute;z-index:-1;inset:0;pointer-events:none;
+  background:
+    repeating-linear-gradient(91deg,#6c572b07 0 1px,transparent 1px 6px),
+    repeating-linear-gradient(90deg,#b6a17b 0,#ddcba6 2px,#eee1bf 5px,#f3e7cb 12px,#ecdfbf 31px,#dccaab 38px,#af966a 40px);
+}
+.book-staves::after {content:'';position:absolute;inset:19px -8px;border-block:5px double #8e7954;}
+#reader-title {font:500 clamp(35px,4.4vw,62px)/1.25 var(--serif); margin:10px 0 27px;}
+.book-columns {display:flex;align-items:center;gap:clamp(20px,4vw,60px);}
+.book-copy {flex:1;min-width:0;max-width:660px;}
+.book-copy h2 {font:500 clamp(22px,2.15vw,32px)/1.4 var(--serif);margin:0 0 14px;}
+.book-copy p,.empty-book {font:17px/1.95 var(--serif);color:#374639;margin:0 0 12px;}
+.source-link {display:inline-block;margin-top:12px;font:13px/1.7 var(--font-text);color:#5c503a;text-decoration:underline;text-underline-offset:3px;}
+.book-columns figure {flex:1.12;min-width:0;margin:0;}
+.book-columns video {display:block;width:100%;aspect-ratio:16 / 9;background:#e3d9c0;border:1px solid #aa9770;}
+.book-columns figcaption {margin-top:8px;color:#5f533d;}
+.empty-book {min-height:100px;}
+.spirit-detail :focus-visible {outline:2px solid #8a5135;outline-offset:4px;}
+#reader-title:focus,.tea-shelf h1:focus {outline:none;}
+@media(max-width:760px){
+  .spirit-detail {width:calc(100% - 32px);padding-top:14px;}
+  .detail-header {padding-bottom:10px;}
+  .tea-study {grid-template-columns:1fr;gap:0;padding-block:12px;min-height:0;}
+  .orbit-stage {width:min(100%,460px);}
+  .dial-controls {margin:18px 0 10px;}
+  .tea-shelf {border-top:1px solid var(--hairline);min-height:340px;padding:24px 0 44px;justify-content:flex-start;}
+  .tea-shelf h1 {margin-bottom:12px;}
+  .slip-shelf {width:min(77%,440px);gap:5px;}
+  .dial-controls {gap:8px;}
+  .dial-controls span {font-size:12px;letter-spacing:0;}
+  .slip-shelf a {height:160px;}
+  .reader-bar {padding:10px 0;}
+  .book-columns {display:grid;}
+  .book-columns figure {grid-row:1;}
+  .book-copy p {font-size:16px;}
+}
+@media(prefers-reduced-motion: reduce){
+  .slip-shelf a {transition:none;}
+  .slip-shelf a:is(:hover,:focus-visible) {transform:none;}
+}
+
+html:lang(en) .tea-shelf h1 { letter-spacing: -.02em; line-height: 1.08; }
+html:lang(en) .slip-shelf a span { font-size: clamp(16px, 1.6vw, 24px); letter-spacing: .02em; }
+html:lang(en) .botanical-card { writing-mode: horizontal-tb; text-align: center; padding: 8px; letter-spacing: 0; }

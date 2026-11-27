@@ -1,0 +1,390 @@
+/* 茶叶视觉系统：绢白、茶青、朱砂；功能与原交互共用。 */
+:root {
+  --p-bg: #f8f5ed; --p-surface: #eeeee4; --p-ink: #254b40; --p-muted: #626d61;
+  --p-accent: #a74432; --p-accent-ink: #f8f5ed; --p-action: #a74432; --p-action-ink: #f8f5ed;
+  --p-inv-bg: #254b40; --p-inv-surface: #33564b; --p-inv-ink: #f8f5ed; --p-inv-muted: #c1c8be;
+  --p-inv-accent: #f8f5ed; --p-inv-accent-ink: #254b40; --p-inv-action: #f8f5ed; --p-inv-action-ink: #254b40;
+  --paper: var(--p-bg);
+  --ink: var(--p-ink);
+  --muted: var(--p-muted);
+  --green: #315e4e;
+  --rust: #a74432;
+  --line: #284e4026;
+  --text-body: 16px;
+  --text-label: 14px;
+  --content-width: min(1200px, calc(100% - 160px));
+  --action: #a74432;
+  --action-ink: #fffaf2;
+  --g-main: #f8f5ed;
+  --g-alt: #efece2;
+  --bg: #f8f5ed;
+  --accent: #a74432;
+  --font-display: var(--serif);
+  --font-text: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+  --s-6: 32px;
+  --s-7: 48px;
+  --ease: cubic-bezier(.2,.8,.2,1);
+  scroll-snap-type: none;
+}
+body { background: var(--paper); }
+.chapter { scroll-snap-align: none; }
+.chapter::before, .season-chapter::after { display: none; }
+.chapter-mountains { opacity: .4; }
+.site-header { height: 104px; padding: 0 48px; border-bottom: 1px solid var(--line); background: var(--paper); }
+.brand { gap: 12px; flex-shrink: 0; }
+.brand-mark { width: 62px; height: 62px; }
+.brand-wordmark { display: grid; gap: 4px; }
+.brand strong { font: 600 29px/1.15 var(--serif); letter-spacing: 7px; }
+.brand small { border: 0; padding: 0; font: 10px/1.2 Georgia, serif; letter-spacing: 4px; }
+.header-links { display: flex; align-items: center; gap: 36px; font-size: 14px; }
+.header-links a { display: flex; min-height: 44px; align-items: center; position: relative; }
+.header-links a::after { content: ''; position: absolute; bottom: 7px; left: 0; right: 0; height: 1px; background: var(--rust); transform: scaleX(0); transform-origin: left; transition: transform .2s; }
+.header-links a:hover::after { transform: scaleX(1); }
+.header-actions { gap: 20px; }
+.header-actions button, .weather-menu > summary { min-height: 44px; color: var(--ink); font: 13px var(--font-text); }
+.header-actions > button:last-child { width: 44px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; }
+.weather-panel { top: 50px; border: 1px solid var(--line); border-radius: 4px; background: #fffcf5; box-shadow: 0 16px 40px #254b4015; }
+.chapter-nav { right: 15px; gap: 2px; padding: 10px 8px; background: var(--paper); border: 1px solid var(--line); border-radius: 3px; }
+.chapter-nav::before { display: none; }
+.chapter-nav a { min-height: 36px; gap: 9px; font-size: 12px; }
+.chapter-nav i { width: 4px; height: 4px; transform: none; border-radius: 50%; border-color: #657761; }
+.chapter-nav a.active i { background: var(--rust); border-color: var(--rust); box-shadow: none; }
+.chapter-nav a.active span { transform: none; color: var(--rust); }
+.chapter-nav span { opacity: 1; color: #586655; }
+.atlas-chapter { background: var(--paper); min-height: 100svh; }
+.atlas-background { opacity: .22; object-fit: cover; }
+.atlas-content { width: var(--content-width); margin-inline: auto; padding: 152px 0 40px; display: grid; grid-template-columns: 340px minmax(0, 1fr); grid-template-rows: 1fr auto; align-items: center; column-gap: 16px; }
+.atlas-heading { text-align: left; align-self: center; padding-bottom: 28px; }
+.chapter-kicker { color: var(--rust); font: 13px/1.7 var(--font-text); letter-spacing: .22em; }
+.atlas-heading h1 { color: var(--ink); font-size: clamp(46px, 4.5vw, 66px); letter-spacing: .08em; line-height: 1.4; margin: 24px 0; text-shadow: none; }
+.atlas-heading h1 > span { display: block; }
+.hero-divider { display: block; width: 42px; height: 2px; background: var(--rust); margin-bottom: 24px; }
+.atlas-subtitle { max-width: 290px; color: var(--muted); font: 16px/2 var(--font-text); letter-spacing: .05em; }
+.hero-action { display: inline-flex; align-items: center; justify-content: space-between; gap: 30px; min-height: 50px; padding: 0 24px; margin-top: 32px; background: var(--green); color: #fffaf2; font-size: 14px; border-radius: 2px; }
+.hero-index { margin-top: 24px; font: 11px Georgia, serif; letter-spacing: .17em; color: var(--muted); }
+.map-area { width: 100%; height: min(60svh, 590px); min-height: 430px; margin: 0; }
+.map-canvas > svg { filter: none; }
+.province-path { stroke: #faf8ef; stroke-width: 1.6; }
+.province-label { font-size: 13px; letter-spacing: 0; fill: #31523e; }
+.atlas-bottom { grid-column: 1 / -1; width: 100%; padding-top: 20px; border-top: 1px solid var(--line); text-align: left; }
+.map-instruction { color: var(--muted); font: 13px/1.7 var(--font-text); letter-spacing: .04em; }
+.map-instruction span { margin-left: 12px; }
+.atlas-filters { width: 100%; margin-top: 12px; padding: 0; border: 0; background: none; justify-content: flex-start; gap: 18px; }
+.filter-lead { color: var(--ink); padding-right: 18px; border-right: 1px solid var(--line); font-size: 13px; }
+.filter-buttons { gap: 4px; }
+.type-btn { min-height: 44px; padding: 8px 14px; border-radius: 2px; font: 14px var(--font-text); color: var(--muted); }
+.type-btn.active { background: var(--green); border-color: var(--green); color: #fffaf2; }
+.type-btn:hover { color: var(--rust); background: #e9ecdf; }
+.type-btn.active:hover { color: #fff; background: #234638; }
+.extra-filter > summary { min-height: 44px; display: flex; align-items: center; }
+.atlas-count { font: 12px/1.8 var(--font-text); color: var(--muted); margin-top: 10px; letter-spacing: .04em; }
+.atlas-count span:first-child, .atlas-count #tea-total { font: 20px Georgia, serif; color: var(--ink); }
+.scroll-cue { display: none; }
+.map-source { bottom: 12px; left: auto; right: 80px; color: #657063; font-size: 11px; }
+.map-source button { min-height: 32px; }
+.collection-chapter { background: #eeeee4; }
+.collection-chapter .chapter-inner { padding-block: 64px 48px; }
+.collection-chapter .chapter-heading { margin-bottom: 24px; }
+.chapter-inner, .season-chapter .season-inner, .season-chapter:nth-child(even) .season-inner { width: var(--content-width); }
+.chapter-inner { padding: 80px 0 64px; }
+.chapter-heading { text-align: left; margin-bottom: 32px; display: grid; grid-template-columns: 1fr auto; align-items: end; }
+.chapter-heading .chapter-number { grid-column: 2; grid-row: 1 / 4; margin: 0; width: 44px; height: 58px; transform: none; font-size: 20px; border-radius: 2px; }
+.chapter-heading .chapter-kicker { grid-column: 1; }
+.chapter-heading h2 { grid-column: 1; font-size: 42px; letter-spacing: .1em; margin: 12px 0; }
+.chapter-heading p:last-child { grid-column: 1; font-size: 15px; color: var(--muted); }
+.catalogue-bar { max-width: none; gap: 24px; padding: 12px 0; border-block: 1px solid var(--line); }
+.search-field { min-height: 44px; }
+.search-caption { flex-shrink: 0; font-size: 13px; color: var(--ink); }
+.search-field input { font: 15px var(--font-text); min-height: 44px; }
+.search-field input::placeholder { color: #657063; }
+.province-select select { min-height: 44px; border: 0; }
+.catalogue-types { justify-content: flex-start; margin: 12px 0; gap: 4px; }
+.result-line { font: 13px var(--font-text); color: var(--muted); align-items: center; min-height: 32px; margin: 16px 0; }
+.tea-grid { gap: 20px; }
+.tea-card { background: #faf8f0; text-align: left; border: 1px solid var(--line); border-radius: 3px; overflow: hidden; }
+.tea-card:hover { transform: translateY(-2px); border-color: #6b8464; }
+.tea-visual, .tea-card:nth-child(n) .tea-visual { border: 0; border-bottom: 1px solid var(--line); border-radius: 0; height: 160px; background: #e2e7d8; }
+.tea-card:nth-child(2n) .tea-visual { background: #e9e4d5; }
+.tea-card:nth-child(4n) .tea-visual { background: #eadcd2; }
+.tea-visual::before { display: none; }
+.tea-cup { width: 114px; height: 114px; box-shadow: 0 7px 14px #344c3020, inset 0 0 0 7px #f9f6e9, inset 0 0 0 9px #d9d5c5; }
+.tea-cup::after { left: 50px; top: 48px; }
+.tea-badge { font-size: 12px; color: var(--ink); }
+.tea-visual .tea-badge { top: 10px; left: 12px; bottom: auto; transform: none; padding: 0; }
+.tea-card h3 { font-size: 23px; padding: 0 20px; margin-top: 20px; letter-spacing: .06em; }
+.tea-region { display: flex; justify-content: flex-start; padding: 0 20px; margin-top: 10px; color: var(--muted); font-size: 12px; line-height: 1.7; }
+.tea-desc { margin: 12px 20px 0; font: 14px/1.8 var(--font-text); color: var(--ink); min-height: 40px; }
+.card-bottom { margin: 20px 20px 0; padding: 14px 0; color: var(--muted); border-top: 1px solid var(--line); font-size: 12px; }
+.more-row { margin-top: 20px; }
+.ink-button, .button { min-height: 48px; padding: 10px 28px; border: 1px solid var(--green); border-radius: 2px; background: var(--green); color: #fffaf2; font: 14px/1.5 var(--font-text); }
+.ink-button::before { display: none; }
+.text-button { min-height: 44px; color: var(--green); font: 14px var(--font-text); }
+/* 同一条水平线展开六张人物卡，完整保留牌面与链接。 */
+/* 每个茶类章节使用自己的四季背景图（--chapter-bg 由 tea-spirits.js 按章节写入），图片未加载时退回章节纸色。 */
+#tea-chapters .season-chapter { min-height: 100svh; background: var(--chapter-bg, none) center / cover no-repeat, var(--chapter-paper, var(--paper)); border-top: 1px solid var(--line); }
+#tea-chapters .season-chapter .chapter-mountains { display: none; }
+/* 背景图中的花枝、茶具可能落在文字下方：标题用纸色光晕托住，小字加半透明纸签。 */
+#tea-chapters :is(.season-copy, .spirit-card-name) { text-shadow: 0 0 4px var(--chapter-paper), 0 0 10px var(--chapter-paper), 0 0 18px var(--chapter-paper); }
+#tea-chapters :is(.season-subtitle, .chapter-end > *) { padding: 2px 10px; border-radius: 999px; background: color-mix(in srgb, var(--chapter-paper) 82%, transparent); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+#tea-chapters .chapter-end { align-items: center; }
+#tea-chapters .chapter-end > * { display: flex; align-items: center; min-height: 32px; padding: 0 12px; }
+#tea-chapters .chapter-end > span { margin-left: -12px; }
+#tea-chapters .chapter-end > a { margin-right: -12px; }
+@media (max-width: 760px) { #tea-chapters .chapter-end > a { min-height: 44px; } }
+.season-chapter .season-inner, .season-chapter:nth-child(even) .season-inner { display: block; padding: 80px 0; }
+.season-copy, .season-chapter:nth-child(even) .season-copy { padding: 0 0 32px; display: grid; grid-template-columns: 1fr auto; align-items: center; text-align: left; }
+.season-copy h2 { font-size: 48px; letter-spacing: .12em; margin: 0; }
+.season-subtitle { font: 15px/1.8 var(--serif); letter-spacing: .1em; color: var(--muted); }
+.season-index { display: block; font: 11px/1.8 Georgia, serif; letter-spacing: .2em; color: var(--rust); margin-bottom: 12px; }
+.season-watermark { display: none; }
+.season-strips.spirit-strips { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; height: auto; align-items: start; }
+.spirit-strips .season-strip:nth-child(n) { margin-top: 0; border-radius: 3px; }
+.spirit-strips .spirit-card { border: 0; background: transparent; overflow: hidden; }
+.spirit-card > img { border-radius: 3px; box-shadow: none; }
+.spirit-card-name { background: transparent; padding: 0 0 16px; text-align: left; font-size: 15px; }
+.spirit-strips .spirit-card:is(:hover, :focus-visible) > img { transform: scale(1.025); }
+.spirit-strips .spirit-card:is(:hover, :focus-visible) { transform: translateY(-2px); }
+.spirit-strips .spirit-placeholder { aspect-ratio: 5 / 11; background: #e6e9dc; border: 1px solid var(--line); }
+.spirit-strips .spirit-placeholder::after { border-radius: 0; }
+.spirit-strips .spirit-placeholder > svg { transform: none; opacity: .24; }
+.spirit-strips .spirit-placeholder:is(:hover, :focus-visible) > svg { transform: scale(1.025); }
+.spirit-placeholder h3 { color: var(--ink); }
+.season-strips.botanical-strips { grid-template-columns: repeat(var(--entry-count), minmax(0, 1fr)); }
+.botanical-strips .spirit-placeholder { height: 400px; aspect-ratio: auto; background: color-mix(in srgb, var(--season-ink) 8%, var(--paper)); }
+.botanical-strips .spirit-placeholder > svg { width: 180px; max-width: 80%; height: 280px; left: 50%; top: 28px; margin-left: -90px; }
+.botanical-strips .spirit-placeholder h3 { top: 28px; right: 24px; font-size: 24px; }
+.chapter-end { margin-top: 40px; border-top: 1px solid var(--line); padding-top: 16px; display: flex; justify-content: space-between; color: var(--muted); font: 12px var(--font-text); }
+.chapter-end a { display: flex; align-items: center; min-height: 44px; color: var(--green); }
+.brew-chapter { background: #e2e8dc; display: flex; align-items: center; }
+.brew-inner { grid-template-columns: 1fr 1fr; gap: 80px; }
+.brew-intro .chapter-number { transform: none; border-radius: 2px; }
+.brew-intro h2 { font-size: 54px; line-height: 1.45; margin-block: 20px; letter-spacing: .06em; }
+.brew-intro > p:not(.chapter-kicker) { font: 16px/2 var(--font-text); color: var(--muted); }
+.brew-intro > label { font-size: 16px; margin-top: 32px; }
+.brew-intro small { font: 13px/1.8 var(--font-text); color: var(--muted); max-width: 320px; }
+.brew-panel { border: 1px solid #254b4033; background: #faf8ef; padding: 40px; border-radius: 3px; }
+.brew-panel::before { display: none; }
+.brew-params { gap: 16px; }
+.brew-params div { font-size: 13px; color: var(--muted); }
+.brew-params strong { color: var(--ink); font-size: 27px; }
+.timer-row { display: block; padding-top: 32px; }
+.timer-display { font: 72px/1.2 Georgia, serif; letter-spacing: .02em; color: var(--ink); }
+.timer-actions { display: flex; flex-direction: row; justify-content: flex-start; gap: 24px; margin-top: 24px; }
+.timer-note { margin-top: 20px; color: var(--muted); font-size: 13px; }
+.brew-quote { margin-top: 32px; padding-top: 24px; font: 21px/1.6 var(--serif); letter-spacing: .06em; }
+.brew-quote span { font-size: 12px; letter-spacing: .08em; }
+.brew-quote .mo-w, .brew-quote .mo-w > span { display: inline; font: inherit; letter-spacing: inherit; margin: 0; }
+footer { background: var(--ink); color: #f4f0e4; padding: 48px max(80px, calc((100% - 1200px)/2)); gap: 24px; border: 0; }
+footer .brand-mark { background: #f4f0e4; border-radius: 50%; width: 52px; height: 52px; }
+footer p, footer > small, footer > button { color: #e1e5d9; font-size: 12px; }
+footer > button { min-height: 44px; }
+dialog { border: 1px solid var(--line); border-radius: 4px; background: var(--paper); box-shadow: 0 32px 100px #17382d33; }
+.dialog-close { min-width: 44px; min-height: 44px; border: 1px solid var(--line); background: var(--paper); }
+.dialog-title { font-size: 34px; color: var(--ink); }
+.detail-tea-row { min-height: 60px; }
+.spirit-detail-page { background: var(--paper); color: var(--ink); }
+.detail-header { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); padding-bottom: 24px; }
+.spirit-back { min-height: 44px; display: flex; align-items: center; }
+.spirit-detail-content { margin-top: 48px; }
+.spirit-detail-art img { border-radius: 3px; box-shadow: none; }
+.spirit-family { color: var(--rust); font-size: 14px; }
+.spirit-detail h1 { font-size: clamp(36px, 5vw, 64px); letter-spacing: .08em; }
+button:active { translate: 0 1px; }
+@media (hover: hover) { .ink-button:hover, .hero-action:hover { background: #244b3d; } }
+@media (max-width: 1100px) {
+  :root { --content-width: calc(100% - 128px); }
+  .site-header { padding-inline: 32px; }
+  .header-links { gap: 24px; }
+  .atlas-content { grid-template-columns: 280px minmax(0, 1fr); gap: 12px; }
+  .atlas-heading h1 { font-size: 48px; }
+  .map-area { min-height: 360px; }
+  .atlas-filters { gap: 8px; flex-wrap: wrap; }
+  .type-btn { padding-inline: 10px; }
+  .tea-grid { gap: 12px; }
+  .tea-card h3 { font-size: 19px; padding-inline: 14px; }
+  .tea-region { padding-inline: 14px; }
+  .tea-desc, .card-bottom { margin-inline: 14px; }
+  .season-strips.spirit-strips { gap: 10px; }
+  .brew-inner { gap: 32px; }
+  .brew-panel { padding: 28px; }
+}
+@media (max-width: 900px) {
+  .header-links { display: none; }
+  .atlas-content { grid-template-columns: 1fr; padding-top: 136px; text-align: center; }
+  .atlas-heading { text-align: center; padding: 0; }
+  .atlas-heading h1 { margin: 12px 0; font-size: 48px; }
+  .atlas-heading h1 > span { display: inline; }
+  .hero-divider, .hero-index { display: none; }
+  .atlas-subtitle { max-width: none; font-size: 14px; }
+  .hero-action { margin-top: 20px; min-height: 44px; }
+  .map-area { width: 100%; min-height: 0; height: min(48svh, 500px); }
+  .atlas-bottom { text-align: center; }
+  .atlas-filters { justify-content: center; }
+  .map-source { display: none; }
+  .tea-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 20px; }
+  .season-strips.spirit-strips { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 24px 16px; }
+  .season-strips.botanical-strips { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .season-copy { gap: 20px; }
+  .season-subtitle { font-size: 14px; }
+  .brew-inner { grid-template-columns: 1fr; gap: 40px; }
+  .brew-intro h2 br { display: none; }
+  .brew-intro h2 { font-size: 44px; }
+  .timer-row { display: flex; align-items: center; justify-content: space-between; }
+  .timer-actions { margin-top: 0; }
+}
+@media (min-width: 901px) and (max-height: 800px) {
+  .atlas-content { padding-top: 128px; padding-bottom: 24px; }
+  .atlas-heading h1 { font-size: 46px; margin-block: 16px; }
+  .map-area { height: 50svh; min-height: 320px; }
+  .hero-index { margin-top: 16px; }
+  .atlas-bottom { padding-top: 12px; }
+}
+@media (max-width: 760px) {
+  :root { --content-width: calc(100% - 40px); }
+  .site-header { height: 88px; padding-inline: 20px; }
+  .brand { gap: 8px; }
+  .brand-mark { width: 48px; height: 48px; }
+  .brand strong { font-size: 24px; letter-spacing: 4px; }
+  .brand small { display: block; font-size: 9px; letter-spacing: 2.6px; }
+  .header-actions { gap: 10px; }
+  .header-actions button, .weather-menu > summary { font-size: 11px; }
+  .header-actions > button:last-child { width: 36px; border: 0; }
+  .chapter-nav { top: auto; bottom: 0; left: 0; right: 0; transform: none; flex-direction: row; height: calc(60px + env(safe-area-inset-bottom)); padding: 6px 20px calc(6px + env(safe-area-inset-bottom)); border-width: 1px 0 0; border-radius: 0; gap: 16px; }
+  .chapter-nav a { min-height: 44px; min-width: 44px; justify-content: center; }
+  .chapter-nav span { font-size: 13px; }
+  .chapter-nav i { display: none; }
+  .chapter-nav a.active { border-bottom: 2px solid var(--rust); }
+  .atlas-chapter { height: 100svh; min-height: 820px; }
+  .atlas-content { padding: 104px 0 80px; display: flex; gap: 0; }
+  .atlas-heading { width: 100%; }
+  .atlas-heading h1 { font-size: clamp(32px, 8.2vw, 44px); letter-spacing: .06em; line-height: 1.3; margin: 8px 0; }
+  .atlas-heading h1 > span { display: block; }
+  .atlas-heading .chapter-kicker { font-size: 11px; }
+  .atlas-subtitle { font-size: 13px; letter-spacing: 0; max-width: 310px; margin-inline: auto; }
+  .hero-action { margin-top: 14px; font-size: 13px; min-height: 44px; padding-inline: 24px; }
+  .map-area { flex: 1 1 200px; height: auto; min-height: 200px; width: 100%; margin-top: 8px; }
+  .atlas-bottom { padding-top: 12px; flex-shrink: 0; }
+  .map-instruction { font-size: 11px; }
+  .map-instruction span { display: none; }
+  .atlas-filters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin-top: 6px; }
+  .filter-lead { display: none; }
+  .atlas-filters .filter-buttons { display: contents; }
+  .type-btn { padding: 8px 10px; font-size: 12px; }
+  .extra-filter { font-size: 12px; }
+  .extra-filter > summary { padding-inline: 12px; }
+  .atlas-count { font-size: 10px; margin-top: 4px; }
+  .atlas-count span:first-child, .atlas-count #tea-total { font-size: 17px; }
+  .atlas-count #filter-caption { display: none; }
+  .chapter-inner, .season-chapter .season-inner, .season-chapter:nth-child(even) .season-inner { width: var(--content-width); padding-block: 56px 88px; }
+  .chapter-heading h2 { font-size: 32px; }
+  .chapter-heading .chapter-number { width: 36px; height: 48px; }
+  .chapter-heading p:last-child { font-size: 13px; }
+  .catalogue-bar { flex-wrap: wrap; gap: 8px 16px; }
+  .search-field { flex-basis: 100%; border-bottom: 1px solid var(--line); }
+  .province-select { flex: 1; font-size: 13px; }
+  .catalogue-bar .text-button { font-size: 12px; }
+  .catalogue-types { gap: 0; }
+  .catalogue-types .type-btn { font-size: 12px; padding-inline: 12px; }
+  .tea-grid { grid-template-columns: 1fr; gap: 20px; }
+  .tea-visual, .tea-card:nth-child(n) .tea-visual { height: 190px; }
+  .tea-card h3 { font-size: 24px; padding-inline: 20px; }
+  .tea-region { font-size: 13px; padding-inline: 20px; }
+  .tea-desc { min-height: 0; font-size: 14px; margin-inline: 20px; }
+  .card-bottom { margin-inline: 20px; }
+  .more-row .ink-button { width: 100%; }
+  .season-copy, .season-chapter:nth-child(even) .season-copy { display: block; padding-bottom: 28px; }
+  .season-copy h2 { font-size: 40px; }
+  .season-subtitle { margin-top: 16px; }
+  .season-strips.spirit-strips { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 24px 14px; }
+  .spirit-card-name { font-size: 14px; padding-block: 0 12px; }
+  .spirit-strips .spirit-placeholder { aspect-ratio: 5 / 8; }
+  .botanical-strips .spirit-placeholder { height: 300px; aspect-ratio: auto; }
+  .botanical-strips .spirit-placeholder > svg { width: 120px; height: 230px; margin-left: -60px; }
+  .botanical-strips .spirit-placeholder h3 { right: 16px; font-size: 22px; }
+  .chapter-end { margin-top: 20px; font-size: 11px; align-items: center; }
+  .brew-intro h2 { font-size: 40px; }
+  .brew-intro h2 br { display: block; }
+  .brew-intro > p:not(.chapter-kicker) { font-size: 14px; }
+  .brew-panel { padding: 28px 20px; }
+  .brew-params { gap: 8px; }
+  .brew-params strong { font-size: 22px; }
+  .timer-row { display: block; }
+  .timer-display { font-size: 64px; }
+  .timer-actions { margin-top: 24px; gap: 20px; }
+  .brew-quote { font-size: 18px; }
+  footer { padding: 40px 20px 100px; flex-direction: column; align-items: flex-start; gap: 20px; }
+  footer > small { text-align: left; }
+  .spirit-detail { padding-top: 24px; }
+  .detail-header .brand-mark { width: 40px; height: 40px; }
+  .detail-header .brand strong { font-size: 22px; }
+  .spirit-back { font-size: 13px; }
+  .spirit-detail-content { margin-top: 36px; align-items: center; }
+  .spirit-detail-content > div:last-child { width: 100%; }
+  dialog { width: calc(100% - 32px); padding: 44px 24px 28px; }
+}
+@media (max-width: 380px) {
+  .site-header { padding-inline: 16px; }
+  .brand-mark { width: 40px; height: 40px; }
+  .brand strong { font-size: 22px; }
+  .header-actions { gap: 6px; }
+  .header-actions > button:last-child { width: 30px; }
+}
+/* 茶魂长卷：六个等大卡槽高低错落。奇数卷从最左起排，偶数卷镜像从最右起排；不足六张时其余卡槽留空。 */
+#tea-chapters .season-strips.spirit-strips {
+  --slot-gap: clamp(14px, 1.6vw, 26px);
+  --name-h: 40px;
+  --stagger: clamp(56px, calc((100svh - 450px) * .24), 150px);
+  --card-w: max(120px, min(calc((100% - 5 * var(--slot-gap)) / 6), calc((100svh - 450px - var(--stagger)) / 2.2)));
+  grid-template-columns: repeat(6, var(--card-w));
+  gap: 0 var(--slot-gap);
+  justify-content: start;
+  align-items: start;
+}
+#tea-chapters .season-chapter:nth-child(even) .spirit-strips { direction: rtl; }
+#tea-chapters .spirit-strips > * { direction: ltr; }
+#tea-chapters .spirit-strips > .season-strip { --drop: 0; margin-top: calc(var(--stagger) * var(--drop)); }
+#tea-chapters .spirit-strips > .season-strip:nth-child(6n + 1) { --drop: .64; }
+#tea-chapters .spirit-strips > .season-strip:nth-child(6n + 3) { --drop: .46; }
+#tea-chapters .spirit-strips > .season-strip:nth-child(6n + 4) { --drop: 1; }
+#tea-chapters .spirit-strips > .season-strip:nth-child(6n + 5) { --drop: .35; }
+#tea-chapters .spirit-strips > .season-strip:nth-child(6n) { --drop: .81; }
+#tea-chapters .spirit-card-name { line-height: 24px; height: var(--name-h); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* 叶纹占位与人物卡同尺寸：卡名行留白后，牌面同为 5:11。 */
+#tea-chapters .spirit-strips > .spirit-placeholder { height: auto; aspect-ratio: 5 / 11; margin-top: calc(var(--stagger) * var(--drop) + var(--name-h)); }
+#tea-chapters .botanical-strips .spirit-placeholder > svg { width: 80%; max-width: none; height: 62%; left: 10%; top: 7%; margin-left: 0; }
+#tea-chapters .botanical-strips .spirit-placeholder h3 { top: 22px; right: 18px; font-size: clamp(17px, 1.4vw, 22px); letter-spacing: 4px; }
+@media (max-width: 900px) {
+  #tea-chapters .season-strips.spirit-strips { --stagger: 64px; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 16px; }
+  #tea-chapters .spirit-strips > .season-strip:nth-child(n) { --drop: 0; }
+  #tea-chapters .spirit-strips > .season-strip:nth-child(3n + 1) { --drop: .6; }
+  #tea-chapters .spirit-strips > .season-strip:nth-child(3n) { --drop: .3; }
+}
+@media (max-width: 760px) {
+  #tea-chapters .season-strips.spirit-strips { --stagger: 48px; --name-h: 34px; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 14px; }
+  #tea-chapters .spirit-strips > .season-strip:nth-child(n) { --drop: 0; }
+  #tea-chapters .spirit-strips > .season-strip:nth-child(2n) { --drop: 1; }
+  #tea-chapters .spirit-card-name { line-height: 22px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; }
+  .spirit-card > img, .spirit-placeholder > svg, .tea-card { transition: none; }
+}
+
+.header-actions [data-language-toggle] { min-width: 44px; white-space: nowrap; text-decoration: underline; text-underline-offset: .24em; }
+html:lang(en) .atlas-heading h1 { letter-spacing: -.035em; line-height: 1.08; }
+html:lang(en) .atlas-subtitle { line-height: 1.55; letter-spacing: 0; }
+html:lang(en) .province-label { font: 10px Georgia, serif; }
+html:lang(en) .map-inset-label { font-size: 8px; }
+html:lang(en) .chapter-nav span, html:lang(en) .type-btn { white-space: nowrap; }
+html:lang(en) #tea-chapters .spirit-strips { --name-h: 47px; }
+html:lang(en) #tea-chapters .spirit-card-name { line-height: 1.12; white-space: normal; padding-bottom: 3px; letter-spacing: 0; display: flex; align-items: end; }
+html:lang(en) #tea-chapters .botanical-strips .spirit-placeholder h3 { writing-mode: horizontal-tb; inset: auto 8px 15%; text-align: center; letter-spacing: 0; font-size: clamp(14px, 1.2vw, 19px); }
+html:lang(en) .season-copy h2 { letter-spacing: .015em; }
+html:lang(en) .header-links { gap: clamp(12px, 2vw, 30px); }
+@media (max-width:760px) {
+  html:lang(en) .weather-menu > summary { font-size: 0; }
+  html:lang(en) #weather-name { font-size: 12px; }
+  html:lang(en) .atlas-heading .chapter-kicker { letter-spacing: .1em; }
+  html:lang(en) .atlas-filters .type-btn { padding-inline: 2px; }
+  .site-header { padding-inline: clamp(8px, 3vw, 20px); }
+}

@@ -1,0 +1,283 @@
+/* 复用原四季章节的网格和错落距离，人物卡按原图比例展示。 */
+#tea-chapters .season-chapter {
+  background-color: var(--chapter-paper);
+}
+
+/* 让卡片列获得更多横向空间，保持六张卡的错落顺序。 */
+@media (min-width: 761px) {
+  .season-chapter .season-inner {
+    width: min(1520px, calc(100% - 140px));
+    grid-template-columns: minmax(150px, 0.53fr) minmax(0, 1.6fr);
+    gap: clamp(20px, 3vw, 44px);
+  }
+
+  .season-chapter:nth-child(even) .season-inner {
+    grid-template-columns: minmax(0, 1.6fr) minmax(150px, 0.53fr);
+  }
+
+  .season-strips.spirit-strips {
+    height: auto;
+  }
+}
+
+.spirit-strips .season-strip {
+  display: block;
+  height: auto;
+}
+
+.spirit-strips { position: relative; }
+.card-hover-art {
+  position: absolute;
+  z-index: 5;
+  pointer-events: none;
+  --leaf-back: color-mix(in srgb, var(--season-ink) 58%, #d7cd82);
+  --leaf-vein: #f3e8b5;
+  color: var(--season-ink);
+}
+.card-leaf-path, .card-aura { position: absolute; inset: 0; }
+.has-portrait :is(.card-leaf-path, .card-aura) { top: var(--name-h); }
+.card-aura {
+  --edge-color: color-mix(in srgb, var(--season-ink) 57%, #f3de8f);
+  overflow: clip;
+  overflow-clip-margin: 16px;
+}
+.card-edge-light {
+  position: absolute;
+  inset: 0;
+  border: 1px solid #fff3bd;
+  border-radius: 7px;
+  box-shadow: inset 0 0 6px 1px #ffefab, 0 0 4px 1px #fff5bb,
+    0 0 12px 3px var(--edge-color);
+  opacity: .65;
+}
+.card-mist {
+  position: absolute;
+  width: min(94%, 150px);
+  aspect-ratio: 440 / 154;
+  background: url('assets/card-mist.png') center / contain no-repeat;
+  filter: drop-shadow(0 2px 3px var(--season-ink));
+  offset-path: inset(3px round 24px);
+  offset-distance: 18%;
+}
+.card-mist-soft {
+  width: min(78%, 125px);
+  opacity: .83;
+  offset-distance: 67%;
+  offset-rotate: auto 180deg;
+}
+.card-orbit-leaf {
+  position: absolute;
+  width: clamp(28px, 2.6vw, 40px);
+  aspect-ratio: 5 / 4;
+  offset-path: inset(-3px round 17px);
+  offset-rotate: auto 25deg;
+  filter: drop-shadow(0 1px 1px #fff8dc) drop-shadow(0 2px 2px #30391f4d);
+}
+.card-orbit-leaf:nth-child(even) { width: clamp(21px, 1.9vw, 30px); offset-rotate:auto 43deg; }
+.card-orbit-leaf :is(svg,img) {
+  display:block; width:100%; height:100%; stroke:none;
+  animation: card-leaf-flutter 2.6s ease-in-out infinite alternate;
+}
+.card-orbit-leaf:nth-child(even) > * { animation-delay:-1.6s; }
+@keyframes card-leaf-flutter {
+  from {transform: rotate(-11deg) scaleY(.79);}
+  to {transform: rotate(12deg) scaleY(1.09);}
+}
+.card-diamond {
+  position:absolute; left:50%; bottom:calc(100% + 10px);
+  width:20px; height:20px; box-sizing:border-box;
+  transform:translateX(-50%) rotate(45deg);
+  border:2px solid var(--season-ink);
+  outline:1px solid #a88c59; outline-offset:2px;
+}
+.card-diamond::before,.card-diamond::after {
+  content:''; position:absolute; width:4px; height:4px; background:#b29867;
+}
+.card-diamond::before {top:-7px;left:-7px;}
+.card-diamond::after {bottom:-7px;right:-7px;}
+.card-hover-art[data-complete] .card-diamond i {
+  --light: color-mix(in srgb, var(--season-ink) 55%, #aaff83);
+  display:block;position:absolute;inset:0;
+  background:radial-gradient(ellipse,#ffffda 0 10%,var(--light) 38%,transparent 80%);
+  box-shadow:inset 0 0 5px var(--light),0 0 9px var(--light);
+  animation:card-light-breathe 3.2s ease-in-out infinite alternate;
+}
+@keyframes card-light-breathe { from {opacity:.69;} to {opacity:1;} }
+body.motion-paused .card-hover-art :is(i,svg,img) {animation-play-state:paused;}
+@media(prefers-reduced-motion:reduce) {
+  .card-hover-art[data-complete] .card-diamond i, .card-orbit-leaf :is(svg,img) {animation:none;}
+}
+
+.spirit-card {
+  border: 0;
+  overflow: visible;
+  background: transparent;
+}
+
+.spirit-card::after {
+  display: none;
+}
+
+.spirit-card > img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 5 / 11;
+  object-fit: contain;
+  border-radius: 5%;
+  box-shadow: 0 8px 22px #32261424;
+  pointer-events: none;
+}
+
+.spirit-card-name {
+  display: block;
+  position: relative;
+  padding: 0.55em 0.15em;
+  text-align: center;
+  font-size: var(--text-body);
+  font-family: var(--serif);
+  background: var(--chapter-paper);
+}
+
+.spirit-strips .spirit-placeholder {
+  aspect-ratio: 5 / 16;
+}
+
+/* 固定链接的点击范围，只让人物图或叶纹产生变换。 */
+.spirit-strips .season-strip:hover {
+  transform: none;
+}
+
+.spirit-strips .spirit-card:hover {
+  background: transparent;
+}
+
+.spirit-placeholder {
+  --leaf-rest-angle: -18deg;
+}
+
+.spirit-placeholder:nth-child(even) {
+  --leaf-rest-angle: 18deg;
+}
+
+/* 3 3 是各枚 SVG 的叶尖热点。光标覆盖所属章节和对应详情页。 */
+@media (any-hover: hover) and (any-pointer: fine) {
+  #tea-chapters .season-chapter,
+  .spirit-detail-page {
+    cursor: var(--chapter-cursor, auto), auto;
+  }
+
+  #tea-chapters .season-strip,
+  .spirit-detail-page .spirit-back {
+    cursor: var(--chapter-cursor, pointer), pointer;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .spirit-strips {
+    --card-hover-scale: 1.12;
+    --card-hover-turn: 5deg;
+  }
+
+  .spirit-card > img,
+  .spirit-placeholder > svg {
+    transition: transform 260ms cubic-bezier(0.2, 0.65, 0.25, 1);
+  }
+
+  .spirit-card:hover,
+  .spirit-card:focus-visible {
+    z-index: 2;
+  }
+
+  .spirit-card:is(:hover, :focus-visible) > img {
+    transform: scale(var(--card-hover-scale)) rotate(var(--card-hover-turn));
+  }
+
+  .spirit-strips .spirit-placeholder:is(:hover, :focus-visible) > svg {
+    transform: scale(var(--card-hover-scale))
+      rotate(calc(var(--leaf-rest-angle) + var(--card-hover-turn)));
+  }
+}
+
+.spirit-detail-page {
+  min-height: 100svh;
+  background: radial-gradient(ellipse at 12% 0%, #fff9, transparent 62%),
+    var(--detail-paper, #f8f4e9);
+  color: var(--detail-ink, #456642);
+}
+
+.spirit-detail {
+  width: min(980px, calc(100% - 48px));
+  margin-inline: auto;
+  padding: 44px 0 64px;
+}
+
+.spirit-back {
+  display: inline-block;
+  padding: 8px 0;
+  font: var(--text-body) var(--serif);
+}
+
+.spirit-detail-content {
+  display: flex;
+  align-items: center;
+  gap: clamp(28px, 8vw, 100px);
+  margin-top: 24px;
+}
+
+.spirit-detail-art img {
+  width: auto;
+  height: min(74svh, 760px);
+  border-radius: 6%;
+  box-shadow: 0 18px 36px #32261424;
+}
+
+.spirit-family {
+  font-family: var(--serif);
+  letter-spacing: 0.16em;
+}
+
+.spirit-detail h1 {
+  font-size: clamp(38px, 7vw, 76px);
+  line-height: 1.3;
+  margin: 0.18em 0;
+}
+
+#spirit-copy {
+  margin-top: 20px;
+  white-space: pre-wrap;
+}
+
+@media (max-width: 760px) {
+  .season-chapter .season-inner,
+  .season-chapter:nth-child(even) .season-inner {
+    width: calc(100% - 28px);
+  }
+
+  .season-strips.spirit-strips {
+    gap: 9px;
+  }
+
+  .chapter-nav {
+    justify-content: flex-start;
+    gap: 12px;
+    padding-inline: 14px;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+
+  .chapter-nav a {
+    flex: 0 0 auto;
+    min-width: 42px;
+    white-space: nowrap;
+  }
+
+  .spirit-detail-content {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+  }
+
+  .spirit-detail-art img {
+    width: min(68vw, 300px);
+    height: auto;
+  }
+}

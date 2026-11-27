@@ -1,0 +1,55 @@
+/* 茶魂长卷：卡列挤向一侧，为像素茶树让位（奇数卷卡片在左、茶树在右；偶数卷相反）。交互逻辑见 pixel-tea-tree.js。 */
+#tea-chapters .spirit-stage {
+  display: flex;
+  align-items: stretch;
+  gap: clamp(12px, 1.6vw, 28px);
+}
+#tea-chapters .season-chapter:nth-child(even) .spirit-stage { flex-direction: row-reverse; }
+/* 卡片间距收紧，整列向所在一侧挤压。 */
+#tea-chapters .spirit-stage > .spirit-strips {
+  flex: 1 1 auto;
+  min-width: 0;
+  --slot-gap: clamp(8px, .8vw, 14px);
+}
+
+/* 茶树区：透明的交互热区，茶树画在章节上方的像素画布里。 */
+#tea-chapters .tea-tree-zone {
+  --tree-stacked: 0;
+  position: relative;
+  flex: 0 0 clamp(240px, 27%, 400px);
+  min-height: 220px;
+  border-radius: 6px;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+}
+#tea-chapters .tea-tree-zone.is-grabbing { cursor: grabbing; }
+#tea-chapters .tea-tree-zone:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--season-ink) 45%, transparent); }
+
+/* 宽屏放宽章节内容，让卡片与茶树都有足够空间。 */
+@media (min-width: 901px) {
+  #tea-chapters .season-inner { width: min(1360px, max(var(--content-width), calc(100% - 240px))); }
+}
+
+/* 像素画布：覆盖章节宽度，叶子被风吹起时会飘过卡片；不拦截点击。 */
+.tea-tree-canvas {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  image-rendering: pixelated;
+}
+
+/* 平板与手机：茶树放在卡片下方，奇数卷靠右、偶数卷靠左。 */
+@media (max-width: 900px) {
+  #tea-chapters .spirit-stage,
+  #tea-chapters .season-chapter:nth-child(even) .spirit-stage { flex-direction: column; }
+  #tea-chapters .tea-tree-zone {
+    --tree-stacked: 1;
+    flex: 0 0 auto;
+    height: clamp(220px, 58vw, 300px);
+    margin-top: 12px;
+  }
+}

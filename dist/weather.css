@@ -1,0 +1,243 @@
+/* 天气画在背景层。硬边界限制在左右两侧，鼠标事件直接穿透。 */
+.weather-layer {
+  --weather-edge-width: min(20vw, 310px);
+  --weather-fall-distance: 85vh;
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.weather-edge {
+  position: absolute;
+  top: 75px;
+  bottom: 19%;
+  width: var(--weather-edge-width);
+  overflow: hidden;
+  mask-image: linear-gradient(180deg, transparent, black 15%, black 75%, transparent);
+}
+
+.weather-edge-left {
+  left: 0;
+}
+
+.weather-edge-right {
+  right: 0;
+}
+
+/* 晴天是暖光，阴天是柔雾。两个效果都避开中央留白。 */
+.weather-edge::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+[data-weather='sunny'] .weather-edge-right::before {
+  background: radial-gradient(ellipse 95% 70% at 90% 10%, #ffe5a9c9, transparent 72%);
+  animation: sun-glow 9s ease-in-out infinite alternate;
+}
+
+[data-weather='sunny'] .weather-edge-left::before {
+  background: radial-gradient(ellipse 100% 65% at 0% 60%, #fff0b67d, transparent 75%);
+}
+
+[data-weather='cloudy'] .weather-edge::before {
+  background:
+    radial-gradient(ellipse 92% 26% at 25% 30%, #c3cbd2ad, transparent 80%),
+    radial-gradient(ellipse 95% 33% at 70% 62%, #e4e9e9da, transparent 85%);
+  animation: cloud-drift 14s ease-in-out infinite alternate;
+}
+
+[data-weather='rain'] .weather-edge::before {
+  background: radial-gradient(ellipse at 50% 35%, #7a9ba536, transparent 75%);
+}
+
+[data-weather='snow'] .weather-edge::before {
+  background: radial-gradient(ellipse at 50% 66%, #dae8f2d9, transparent 80%);
+}
+
+/* 雪天扩大两侧的雪带，边缘渐隐，中心的地图仍完全留白。 */
+[data-weather='snow'] .weather-edge {
+  width: min(25vw, 360px);
+  mask-image: linear-gradient(180deg, transparent, black 12%, black 82%, transparent);
+}
+
+/* 雨和雪共用粒子排布，数量和范围在 weather.js 中设置。 */
+.weather-particle {
+  position: absolute;
+  top: 0;
+  left: var(--particle-x);
+  opacity: var(--particle-opacity);
+  animation-delay: var(--particle-delay);
+  animation-duration: var(--particle-duration);
+  animation-iteration-count: infinite;
+  animation-timing-function: linear;
+}
+
+[data-weather='rain'] .weather-particle {
+  width: 1.5px;
+  height: var(--particle-size);
+  background: linear-gradient(transparent, #426c7d);
+  animation-name: rain-fall;
+}
+
+[data-weather='snow'] .weather-particle {
+  width: var(--particle-size);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 1px #67839457, 0 1px 5px #6783948c;
+  animation-name: snow-fall;
+}
+
+@keyframes sun-glow {
+  from {
+    opacity: 0.6;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes cloud-drift {
+  from {
+    transform: translateY(-3%);
+  }
+  to {
+    transform: translateY(4%);
+  }
+}
+
+@keyframes rain-fall {
+  from {
+    transform: translate(14px, -30px) rotate(12deg);
+  }
+  to {
+    transform: translate(-52px, var(--weather-fall-distance)) rotate(12deg);
+  }
+}
+
+@keyframes snow-fall {
+  from {
+    transform: translate(0, -20px);
+  }
+  50% {
+    transform: translate(-13px, calc(var(--weather-fall-distance) / 2));
+  }
+  to {
+    transform: translate(18px, var(--weather-fall-distance));
+  }
+}
+
+/* 停止画卷或系统减少动态时，保留天气色调，隐藏飞落粒子。 */
+.motion-paused .weather-particle {
+  display: none;
+}
+
+.weather-menu {
+  position: relative;
+  font: var(--text-label) var(--serif);
+}
+
+.weather-menu summary {
+  cursor: pointer;
+  white-space: nowrap;
+  padding: 8px 0;
+}
+
+.weather-panel {
+  position: absolute;
+  top: calc(100% + 5px);
+  right: 0;
+  width: min(265px, calc(100vw - 28px));
+  max-height: calc(100dvh - 78px);
+  overflow-y: auto;
+  padding: 16px;
+  border: 1px solid #aab49a;
+  background: #fcfaf2;
+  box-shadow: 0 8px 24px #46543b25;
+  color: #43573e;
+}
+
+.weather-panel select {
+  margin-left: 7px;
+}
+
+.weather-regions {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 4px 8px;
+  align-items: center;
+  min-width: 0;
+  margin: 12px 0 0;
+  padding: 7px 0 0;
+  border: 0;
+  border-top: 1px solid #aab49a;
+}
+
+.weather-regions select {
+  width: 100%;
+  margin: 0;
+}
+
+.weather-panel button:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.weather-panel button {
+  display: block;
+  margin-top: 12px;
+  padding: 5px 10px;
+  border: 1px solid #aab49a;
+  color: inherit;
+  background: #edf0e4;
+}
+
+.weather-panel p {
+  margin-top: 7px;
+  font-size: var(--text-small);
+  line-height: 1.6;
+}
+
+.weather-panel p:empty {
+  display: none;
+}
+
+.weather-attribution a {
+  text-decoration: underline;
+}
+
+@media (max-width: 760px) {
+  .weather-layer {
+    --weather-edge-width: 18vw;
+    --weather-fall-distance: 130px;
+  }
+
+  /* 手机地图接近全宽，天气退到地图上方。 */
+  .weather-edge {
+    top: 52px;
+    bottom: auto;
+    height: 125px;
+  }
+
+  [data-weather='snow'] .weather-edge {
+    width: 24vw;
+  }
+
+  .header-actions {
+    gap: 10px;
+  }
+
+  .weather-panel {
+    position: fixed;
+    top: 60px;
+    right: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .weather-particle {
+    display: none;
+  }
+}

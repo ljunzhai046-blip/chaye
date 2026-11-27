@@ -1,0 +1,118 @@
+/* 茶类章节循环动效（结构见 tea-scenes.js）。小景在章节内容之下，不拦截点击；只在所在章节可见时播放。 */
+#tea-chapters .season-inner { z-index: 1; }
+
+.tea-scene {
+  position: absolute;
+  z-index: 0;
+  width: var(--w);
+  pointer-events: none;
+  user-select: none;
+  /* multiply 让花叶颜色吃进背景纸纹；含白色元素（雪、茉莉、荷花）的小景保持 normal。 */
+  mix-blend-mode: var(--blend, normal);
+}
+/* 全站 svg 默认带墨色描边（scroll.css），小景只保留元素上显式声明的描边。 */
+.tea-scene > svg { display: block; width: 100%; height: auto; overflow: visible; stroke: none; stroke-width: 1; }
+.tea-scene--tl { top: 0; left: var(--x, 0px); }
+.tea-scene--tr { top: 0; right: var(--x, 0px); }
+.tea-scene--bl { bottom: 0; left: var(--x, 0px); }
+.tea-scene--br { bottom: 0; right: var(--x, 0px); }
+
+@media (max-width: 760px) {
+  .tea-scene { width: var(--mw); }
+  .tea-scene--tl { left: 0; }
+  .tea-scene--tr { right: 0; }
+  /* 手机底部有章节横栏，下方小景整体上移。 */
+  .tea-scene--bl, .tea-scene--br { bottom: calc(60px + env(safe-area-inset-bottom)); }
+}
+
+/* 所有动画组都绕自身局部原点变换（由 JS 的 pivot 结构把支点移到原点）。 */
+.tea-scene :is(.ts-sway, .ts-bloom, .ts-bud, .ts-fall, .ts-flutter, .ts-ripple, .ts-pile, .ts-bob, .ts-tail) {
+  transform-box: view-box;
+  transform-origin: 0 0;
+}
+.tea-scene:not(.is-playing) * { animation-play-state: paused !important; }
+
+/* 枝条、花茎摆动 */
+.ts-sway { animation: ts-sway var(--dur, 6s) ease-in-out var(--delay, 0s) infinite alternate; }
+@keyframes ts-sway {
+  from { rotate: calc(var(--amp, 3deg) * -1); }
+  to { rotate: var(--amp, 3deg); }
+}
+
+/* 荷叶随水轻浮 */
+.ts-bob { animation: ts-bob var(--dur, 6s) ease-in-out var(--delay, 0s) infinite alternate; }
+@keyframes ts-bob {
+  from { translate: 0 -1.5px; rotate: -.8deg; }
+  to { translate: 0 1.5px; rotate: .8deg; }
+}
+
+/* 燕子扇翅、蜻蜓振翅 */
+.ts-flap { transform-box: fill-box; transform-origin: center; animation: ts-flap .42s ease-in-out infinite alternate; }
+@keyframes ts-flap {
+  from { scale: 1 1; }
+  to { scale: .84 .24; }
+}
+.ts-buzz { transform-box: fill-box; transform-origin: center; animation: ts-buzz 70ms linear infinite alternate; }
+@keyframes ts-buzz {
+  from { scale: 1 1; }
+  to { scale: 1 .3; }
+}
+
+/* 鱼尾摆动 */
+.ts-tail { animation: ts-tail .7s ease-in-out infinite alternate; }
+@keyframes ts-tail {
+  from { rotate: -18deg; }
+  to { rotate: 18deg; }
+}
+
+/* 水纹 */
+.ts-ripple { opacity: 0; animation: ts-ripple var(--dur, 6s) ease-out var(--delay, 0s) infinite; }
+@keyframes ts-ripple {
+  0% { scale: .18; opacity: .7; }
+  100% { scale: 1; opacity: 0; }
+}
+
+/* 花苞 → 绽放 → 合拢，循环。静态（未播放动画）时保持全开。 */
+.ts-bloom { animation: ts-bloom var(--dur, 10s) cubic-bezier(.45, .05, .35, 1) var(--delay, 0s) infinite; }
+@keyframes ts-bloom {
+  0%, 12% { scale: var(--s0, .3); rotate: var(--r0, 0deg); opacity: var(--o0, 1); }
+  45%, 80% { scale: 1; rotate: 0deg; opacity: 1; }
+  100% { scale: var(--s0, .3); rotate: var(--r0, 0deg); opacity: var(--o0, 1); }
+}
+.ts-bud { opacity: 0; animation: ts-bud var(--dur, 10s) cubic-bezier(.45, .05, .35, 1) var(--delay, 0s) infinite; }
+@keyframes ts-bud {
+  0%, 12% { scale: 1; opacity: 1; }
+  40%, 82% { scale: .5; opacity: 0; }
+  100% { scale: 1; opacity: 1; }
+}
+
+/* 飘落：位移 + 淡入淡出；内层左右摇摆并翻转。 */
+.ts-fall { opacity: 0; animation: ts-fall var(--dur, 10s) linear var(--delay, 0s) infinite; }
+@keyframes ts-fall {
+  0% { translate: 0 0; opacity: 0; }
+  10% { opacity: 1; }
+  82% { opacity: 1; }
+  100% { translate: var(--dx, 0px) var(--dy, 200px); opacity: 0; }
+}
+/* 先开花，后落瓣：前半段静止隐藏。 */
+.ts-fall.ts-fall-late { animation-name: ts-fall-late; }
+@keyframes ts-fall-late {
+  0%, 48% { translate: 0 0; opacity: 0; }
+  54% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { translate: var(--dx, 0px) var(--dy, 200px); opacity: 0; }
+}
+.ts-flutter { animation: ts-flutter var(--fdur, 2.6s) ease-in-out var(--delay, 0s) infinite alternate; }
+@keyframes ts-flutter {
+  from { translate: calc(var(--sw, 10px) * -1) 0; rotate: calc(var(--spin, 30deg) * -1); }
+  to { translate: var(--sw, 10px) 0; rotate: var(--spin, 30deg); }
+}
+
+/* 积雪：慢慢堆厚，停留后滑落，循环。静态时保持满雪。 */
+.ts-pile { animation: ts-pile var(--dur, 16s) ease-in-out var(--delay, 0s) infinite; }
+@keyframes ts-pile {
+  0% { scale: 1 0; opacity: 0; translate: 0 0; }
+  6% { opacity: 1; }
+  70%, 88% { scale: 1 1; opacity: 1; translate: 0 0; }
+  100% { scale: 1 1; opacity: 0; translate: 0 6px; }
+}

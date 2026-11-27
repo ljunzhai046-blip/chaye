@@ -1,0 +1,70 @@
+/* 未展开的一侧是素绢，绢边的木轴与阴影一起越过本卷山水。 */
+.handscroll {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  overflow: hidden;
+  pointer-events: none;
+  --spindle: clamp(17px, 2.1vw, 34px);
+}
+.handscroll-paper {
+  position: absolute;
+  inset: 0;
+  background-color: #eee5d1;
+  background-image:
+    repeating-linear-gradient(1deg, transparent 0 3px, #8570500a 3px 4px),
+    repeating-linear-gradient(89deg, transparent 0 2px, #fffcf034 2px 3px),
+    linear-gradient(100deg, #d2be961f, #fff8e64d 54%, #beac812b);
+}
+.handscroll-paper::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--chapter-bg) center / cover;
+  opacity: .12;
+  filter: grayscale(1) sepia(.6);
+  mix-blend-mode: multiply;
+}
+.handscroll-paper::after {
+  content: '';
+  position: absolute;
+  inset: 4% 0;
+  border-block: 4px double #987e4d65;
+}
+.handscroll-roller {
+  position: absolute;
+  inset-block: 1.6%;
+  left: 0;
+  width: var(--spindle);
+  transform: translateX(-50%);
+  border-radius: 45% / 3px;
+  background:
+    linear-gradient(to bottom, #563f2b 0 .9%, #a18351 .9% 1.3%, transparent 1.3% 98.7%, #a18351 98.7% 99.1%, #563f2b 99.1%),
+    linear-gradient(90deg, #836a48, #decca7 15%, #fff2cf 37%, #e8d5ae 57%, #ad956d 88%, #796345);
+  box-shadow: -8px 1px 18px #3c2d1b38, 5px 0 9px #45351d26;
+}
+.handscroll[data-direction="left"] .handscroll-roller {
+  left: 100%;
+  box-shadow: 8px 1px 18px #3c2d1b38, -5px 0 9px #45351d26;
+}
+.brew-ink-wash {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.brew-ink-wash i {
+  position: absolute;
+  inset: -16%;
+  background: url('assets/ink-bloom.png') center / 100% 100% no-repeat;
+  transform-origin: 38% 48%;
+}
+.brew-ink-wash i + i {
+  inset: -8% -23% -20% -4%;
+  transform-origin: 56% 59%;
+}
+.brew-inner.is-ink-revealing {
+  mask-image: url('assets/ink-bloom.png');
+  mask-repeat: no-repeat;
+  mask-position: 38% 48%;
+}

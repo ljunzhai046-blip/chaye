@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 30 30">
+  <defs>
+    <linearGradient id="bud" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#d9efab" />
+      <stop offset="0.55" stop-color="#a7d894" />
+      <stop offset="1" stop-color="#6ca259" />
+    </linearGradient>
+  </defs>
+  <!-- 叶尖位于 (3, 3)，与 CSS 的点击热点对应。 -->
+  <path
+    d="M3 3C12 3 24 8 24 17c0 3-2 5-5 5C10 22 5 12 3 3Zm16 15 5 7"
+    fill="none"
+    stroke="#fffaf0"
+    stroke-width="3.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M3 3C12 3 24 8 24 17c0 3-2 5-5 5C10 22 5 12 3 3Z"
+    fill="url(#bud)"
+    stroke="#385b32"
+    stroke-width="1.15"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M7 7c5 4 11 10 17 18M12 12l5-1m0 7-1-5"
+    fill="none"
+    stroke="#436b3a"
+    stroke-width="1"
+    stroke-linecap="round"
+  />
+</svg>

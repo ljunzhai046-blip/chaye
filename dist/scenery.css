@@ -1,0 +1,598 @@
+/*
+  首屏主视觉 · 卷轴导航 · 天气画布（只改视觉，不改交互）
+  加载顺序在 design.css 之后。入场动画由 intro.js 在开场黑幕褪去时给 <html> 加 scene-in 触发；
+  没有开场时页面加载即加 scene-in。所有动画都只用 backwards 填充：动画结束或被关闭后元素保持正常显示。
+*/
+:root {
+  --scroll-silk: #cdd3c0; /* 绫：淡青灰 */
+  --scroll-silk-deep: #bcc4ad;
+  --scroll-gold: #a8946b; /* 绫与画心之间的细金线 */
+  --scroll-paper: #f8f1e2;
+  --scroll-paper-edge: #ece2cb;
+  --scroll-wood: linear-gradient(180deg, #b88b5c 0%, #8a5a36 38%, #5a3820 72%, #3e2616 100%);
+  --scroll-caps: linear-gradient(
+    90deg,
+    #2a1d14 0 9px,
+    #c9a45c 9px 10px,
+    transparent 10px calc(100% - 10px),
+    #c9a45c calc(100% - 10px) calc(100% - 9px),
+    #2a1d14 calc(100% - 9px)
+  );
+  --paper-grain: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' opacity='.07' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ================================================================ 一、首屏：地图为主体 */
+@media (min-width: 761px) {
+  .atlas-content {
+    grid-template-columns: 296px minmax(0, 1fr);
+    padding-top: 132px;
+  }
+  .atlas-heading h1 {
+    font-size: clamp(40px, 3.7vw, 56px);
+  }
+  .map-area {
+    height: min(66svh, 660px);
+    min-height: 450px;
+  }
+}
+@media (min-width: 761px) and (max-width: 1100px) {
+  .atlas-content {
+    grid-template-columns: 250px minmax(0, 1fr);
+  }
+  .map-area {
+    min-height: 390px;
+  }
+}
+/*
+  桌面宽屏：地图受高度限制（左右仍有余量），所以压缩上下留白、把底部说明与统计并成一行，
+  让出纵向空间给地图；再整体放大 5%（transform 不影响点击与悬停定位）。
+*/
+@media (min-width: 901px) {
+  .atlas-content {
+    padding-top: 112px;
+    padding-bottom: 16px;
+  }
+  .map-area {
+    height: min(72svh, 720px);
+  }
+  .map-canvas {
+    transform: scale(1.05);
+    transform-origin: 50% 52%;
+  }
+  .atlas-bottom {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 24px;
+    padding-top: 14px;
+  }
+  .map-instruction {
+    grid-area: 1 / 1;
+  }
+  .atlas-count {
+    grid-area: 1 / 2;
+    margin-top: 0;
+    text-align: right;
+    white-space: nowrap;
+  }
+  .atlas-filters {
+    grid-area: 2 / 1 / 3 / 3;
+    margin-top: 6px;
+  }
+}
+@media (min-width: 901px) and (max-height: 800px) {
+  .atlas-content {
+    padding-top: 108px;
+  }
+  .map-area {
+    height: 62svh;
+    min-height: 340px;
+  }
+}
+
+.map-area {
+  isolation: isolate;
+}
+
+/* 宣纸光晕 + 罗盘：把地图从背景 GIF 中托出来 */
+.map-halo {
+  position: absolute;
+  inset: -5% -6%; /* 纵向外扩过大会让罗盘顶端“北”贴到页眉 */
+  z-index: -1;
+  pointer-events: none;
+}
+.map-halo::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle closest-side, #fffdf6 0%, #fbf8ee 46%, #f8f5ed00 74%),
+    radial-gradient(circle closest-side, #91ab7900 58%, #91ab791f 67%, #91ab7900 76%);
+}
+/* 地图落在纸面上的投影 */
+.map-halo::after {
+  content: '';
+  position: absolute;
+  left: 22%;
+  right: 22%;
+  bottom: 9%;
+  height: 9%;
+  background: radial-gradient(ellipse closest-side, #254b402e, #254b4000);
+  filter: blur(6px);
+}
+.map-compass {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: none;
+}
+.map-compass-spin {
+  transform-origin: 0 0;
+  animation: compass-turn 240s linear infinite;
+}
+.compass-line {
+  stroke: #315e4e;
+  stroke-opacity: 0.22;
+  stroke-width: 1;
+}
+.compass-faint {
+  stroke-opacity: 0.12;
+}
+.compass-ticks-major,
+.compass-ticks-minor {
+  stroke-linecap: butt; /* 全站 svg 默认圆头，会把短刻度画成圆点 */
+}
+.compass-ticks-major {
+  stroke: #315e4e;
+  stroke-opacity: 0.3;
+  stroke-width: 12;
+  stroke-dasharray: 1.4 87.6; /* 2π·340 ≈ 2136.3，24 道主刻度 */
+}
+.compass-ticks-minor {
+  stroke: #315e4e;
+  stroke-opacity: 0.18;
+  stroke-width: 5;
+  stroke-dasharray: 0.9 29.12; /* 2π·344 ≈ 2161.4，72 道细刻度 */
+}
+.compass-dots {
+  stroke: #a74432;
+  stroke-opacity: 0.28;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-dasharray: 0.1 13.2;
+}
+.compass-marks text {
+  fill: #a74432;
+  fill-opacity: 0.62;
+  font: 600 17px var(--serif);
+  text-anchor: middle;
+  dominant-baseline: middle;
+}
+.compass-north {
+  fill: #a74432;
+  fill-opacity: 0.7;
+}
+@keyframes compass-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* 朱砂印章 */
+.map-seal {
+  position: absolute;
+  left: 15%;
+  top: 14%;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 3px;
+  writing-mode: vertical-rl;
+  font: 600 13px/1.05 var(--serif);
+  letter-spacing: 0.04em;
+  color: #fbf3e4;
+  background: #a74432;
+  border-radius: 3px 2px 4px 2px;
+  box-shadow:
+    inset 0 0 0 2px #a74432,
+    inset 0 0 0 3px #fbf3e488;
+  transform: rotate(-4deg);
+  opacity: 0.88;
+}
+
+/* 手机地图接近满宽，左上角不再留白：印章缩小并移到西藏下方的空白处 */
+@media (max-width: 760px) {
+  .map-seal {
+    top: auto;
+    bottom: 20%;
+    left: 9%;
+    width: 30px;
+    height: 30px;
+    font-size: 10px;
+  }
+}
+
+/* 地图本体：立体投影、略提饱和度、省界剪纸白边 */
+.map-canvas > svg {
+  filter: drop-shadow(0 1px 0 #ffffffd9) drop-shadow(0 14px 16px #254b4029) saturate(1.14) contrast(1.03);
+}
+.province-path {
+  stroke: #fdfbf3;
+  stroke-width: 1.5;
+  transition:
+    fill 0.3s,
+    stroke 0.3s,
+    stroke-width 0.3s;
+}
+.province-path:hover,
+.province-path:focus-visible {
+  stroke: #315e4e;
+  stroke-width: 2.2;
+}
+.province-path.selected {
+  stroke: #a74432;
+  stroke-width: 2.4;
+}
+.province-label {
+  stroke: #fbf8eee6;
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  paint-order: stroke fill;
+  letter-spacing: 0.04em;
+}
+.map-inset-border {
+  fill: #fdfaf255; /* 框在南海诸岛之后绘制，必须半透明 */
+  stroke: #8fa07f;
+  stroke-width: 1;
+}
+.map-inset-label {
+  fill: #5f6f56;
+  letter-spacing: 0.1em;
+}
+
+/* 入场：墨晕从中心化开、罗盘随后显现 */
+@media (prefers-reduced-motion: no-preference) {
+  html.scene-in .map-canvas {
+    animation: map-ink-in 1.7s cubic-bezier(0.22, 1, 0.36, 1) 0.15s backwards;
+  }
+  html.scene-in .map-halo {
+    animation: map-halo-in 2s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  html.scene-in .map-seal {
+    animation: seal-stamp 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) 1.4s backwards;
+  }
+  /* 入场动画不受“静止画卷”影响，避免停在半截；罗盘慢转仍会暂停 */
+  body.motion-paused .map-canvas,
+  body.motion-paused .map-halo,
+  body.motion-paused .map-seal,
+  body.motion-paused .chapter-nav,
+  body.motion-paused .chapter-nav::after {
+    animation-play-state: running !important;
+  }
+}
+@keyframes map-ink-in {
+  from {
+    clip-path: circle(0% at 52% 52%);
+    filter: blur(8px);
+    opacity: 0.2;
+  }
+  60% {
+    filter: blur(0);
+  }
+  to {
+    clip-path: circle(80% at 52% 52%);
+    opacity: 1;
+  }
+}
+@keyframes map-halo-in {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}
+@keyframes seal-stamp {
+  from {
+    opacity: 0;
+    transform: rotate(-4deg) scale(1.6);
+  }
+}
+
+/*
+  悬停茶名环：原先直接用茶类颜色写字（浅绿、近白、浅金），浮在浅色纸面和绿色地图上对比度很低。
+  改为宣纸小签 + 深墨色字，茶类颜色移到字前的色点上，仍可按颜色区分茶类。
+  排布、跟随鼠标与边缘避让仍由 explore.js / app.js 计算；字号略小于布局用的 20px，抵消小签内边距，避免相互重叠。
+*/
+.orbit-name,
+.orbit-name[data-family='绿茶'],
+.orbit-name[data-family='白茶'] {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 11px 3px 9px;
+  font-size: 17px !important;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.06em;
+  color: #1f3b33;
+  background: #fffcf4f2;
+  border-radius: 3px;
+  box-shadow:
+    0 0 0 1px #254b4024,
+    0 6px 16px -4px #254b4040,
+    0 1px 2px #254b401a;
+  text-shadow: none;
+  -webkit-text-stroke: 0;
+}
+.orbit-name::before {
+  content: '';
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--tea-color, #91ab79);
+  /* 白茶色点接近纸色，外圈用茶类色加深一档描边 */
+  box-shadow:
+    0 0 0 1.5px #fffcf4,
+    0 0 0 2.5px color-mix(in srgb, var(--tea-color, #91ab79) 62%, #254b40);
+}
+.orbit-empty {
+  color: #4f5b4a;
+  font-size: 15px !important;
+  font-weight: 400;
+  letter-spacing: 0.12em;
+}
+.orbit-empty::before {
+  display: none;
+}
+@media (max-width: 599px) {
+  .orbit-name,
+  .orbit-name[data-family='绿茶'],
+  .orbit-name[data-family='白茶'] {
+    padding: 2px 9px 2px 7px;
+    font-size: 15px !important;
+  }
+}
+
+/* ================================================================ 二、右侧章节导航：中式立轴 */
+.chapter-nav > .scroll-cord {
+  display: none;
+}
+
+@media (min-width: 761px) {
+  .chapter-nav {
+    right: 20px;
+    gap: 0;
+    padding: 32px 13px 34px;
+    border: 0;
+    border-radius: 0;
+    background:
+      /* 惊燕：天头上垂下的两条窄带 */
+      linear-gradient(
+          90deg,
+          transparent 32%,
+          var(--scroll-gold) 32% calc(32% + 3px),
+          transparent calc(32% + 3px) calc(68% - 3px),
+          var(--scroll-gold) calc(68% - 3px) 68%,
+          transparent 68%
+        )
+        top / 100% 24px no-repeat,
+      /* 绫与画心之间的金线 */ linear-gradient(var(--scroll-gold), var(--scroll-gold)) 0 24px / 100% 1px no-repeat,
+      linear-gradient(var(--scroll-gold), var(--scroll-gold)) 0 calc(100% - 26px) / 100% 1px no-repeat,
+      /* 天头、地头 */ linear-gradient(var(--scroll-silk), var(--scroll-silk-deep)) top / 100% 24px no-repeat,
+      linear-gradient(var(--scroll-silk-deep), var(--scroll-silk)) bottom / 100% 26px no-repeat,
+      /* 画心：宣纸纹理 */ var(--paper-grain),
+      linear-gradient(90deg, var(--scroll-paper-edge), var(--scroll-paper) 22%, var(--scroll-paper) 78%, var(--scroll-paper-edge));
+    box-shadow:
+      inset 5px 0 0 var(--scroll-silk),
+      inset -5px 0 0 var(--scroll-silk),
+      inset 6px 0 0 var(--scroll-gold),
+      inset -6px 0 0 var(--scroll-gold),
+      0 22px 34px -16px #3a2a1659,
+      0 3px 10px #3a2a161a;
+  }
+
+  /* 上轴（天杆） */
+  .chapter-nav::before {
+    content: '';
+    display: block;
+    position: absolute;
+    top: -6px;
+    bottom: auto;
+    left: -9px;
+    right: -9px;
+    width: auto;
+    height: 12px;
+    background: var(--scroll-caps), var(--scroll-wood);
+    border-radius: 6px;
+    box-shadow:
+      0 3px 5px #2a1a0d59,
+      inset 0 1px 0 #ffffff40;
+  }
+
+  /* 下轴（地杆）：元素与卷轴等高，轴画在底部，展开动画只需平移自身高度 */
+  .chapter-nav::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: -6px;
+    left: -9px;
+    right: -9px;
+    pointer-events: none;
+    background:
+      var(--scroll-caps) bottom / 100% 12px no-repeat,
+      var(--scroll-wood) bottom / 100% 12px no-repeat;
+    clip-path: inset(calc(100% - 12px) 0 0 0 round 6px);
+  }
+
+  /* 挂绳（选择器需高于 scroll.css / design.css 的 .chapter-nav span） */
+  .chapter-nav > .scroll-cord {
+    display: block;
+    padding: 0;
+    opacity: 1;
+    position: absolute;
+    top: -26px;
+    left: 50%;
+    width: 36px;
+    height: 22px;
+    transform: translateX(-50%);
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 22'%3E%3Cpath d='M3 21 18 4l15 17' fill='none' stroke='%237a5a3a' stroke-width='1.2'/%3E%3Ccircle cx='18' cy='4' r='2.6' fill='%23a74432'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+    pointer-events: none;
+  }
+
+  .chapter-nav a {
+    justify-content: center;
+    gap: 0;
+    min-height: 34px;
+    padding-inline: 2px;
+  }
+  .chapter-nav i {
+    display: none;
+  }
+  .chapter-nav a span {
+    position: relative;
+    padding: 5px 6px 5px 8px; /* 右侧少 2px，抵消字距 */
+    border-radius: 2px;
+    color: #5b5a44;
+    font: 13px/1.2 var(--serif);
+    letter-spacing: 0.14em;
+    white-space: nowrap;
+    transition:
+      color 0.25s,
+      background-color 0.25s,
+      box-shadow 0.25s,
+      transform 0.25s;
+  }
+  .chapter-nav a span::after {
+    content: '';
+    position: absolute;
+    left: 22%;
+    right: 22%;
+    bottom: 1px;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.6;
+    transform: scaleX(0);
+    transition: transform 0.3s var(--ease);
+  }
+  .chapter-nav a:hover span {
+    color: var(--ink);
+  }
+  .chapter-nav a:hover span::after {
+    transform: scaleX(1);
+  }
+  /* 当前章节：朱砂印 */
+  .chapter-nav a.active span,
+  .chapter-nav a.active:hover span {
+    color: #fdf6e8;
+    background: #a74432;
+    box-shadow:
+      inset 0 0 0 1px #fff2dc59,
+      0 1px 3px #7a281a4d;
+    transform: rotate(-2deg);
+  }
+  .chapter-nav a.active span::after {
+    display: none;
+  }
+  .chapter-nav a:focus-visible {
+    outline-offset: 1px;
+  }
+}
+
+/* 展开：上下轴合拢 → 下轴向下滚开，画心随之显露 */
+@media (min-width: 761px) and (prefers-reduced-motion: no-preference) {
+  html.scene-in .chapter-nav {
+    animation: scroll-unfurl 1.25s cubic-bezier(0.65, 0, 0.35, 1) 0.45s backwards;
+  }
+  html.scene-in .chapter-nav::after {
+    animation: scroll-roll-down 1.25s cubic-bezier(0.65, 0, 0.35, 1) 0.45s backwards;
+  }
+}
+@keyframes scroll-unfurl {
+  from {
+    clip-path: inset(-30px -16px calc(100% - 14px) -16px);
+  }
+  to {
+    clip-path: inset(-30px -16px -6px -16px);
+  }
+}
+@keyframes scroll-roll-down {
+  from {
+    transform: translateY(calc(-100% + 14px));
+  }
+  to {
+    transform: none;
+  }
+}
+
+/* 手机：卷轴横放在底部，保留宣纸、绫边与朱砂印 */
+@media (max-width: 760px) {
+  .chapter-nav {
+    background:
+      linear-gradient(var(--scroll-silk), var(--scroll-silk)) top / 100% 4px no-repeat,
+      linear-gradient(var(--scroll-gold), var(--scroll-gold)) 0 4px / 100% 1px no-repeat,
+      var(--paper-grain),
+      #f7f0e0f5;
+    border-top: 0;
+    box-shadow: 0 -6px 18px #3a2a1614;
+  }
+  .chapter-nav::after {
+    display: none;
+  }
+  .chapter-nav a.active {
+    border-bottom: 0;
+  }
+  .chapter-nav a span {
+    padding: 4px 6px;
+    border-radius: 2px;
+    transition:
+      color 0.25s,
+      background-color 0.25s;
+  }
+  .chapter-nav a.active span {
+    color: #fdf6e8;
+    background: #a74432;
+  }
+}
+
+/* ================================================================ 三、天气画布 */
+/* weather-fx.js 在 .weather-layer 内插入画布；成功后隐藏原 DOM 粒子与边缘色块（保留为降级方案） */
+.weather-layer.fx-on .weather-edge {
+  display: none;
+}
+.weather-fx {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  /* 地图区域只透出很淡的一层天气，主体保持清晰；底部筛选区也略微减弱 */
+  -webkit-mask-image:
+    radial-gradient(
+      var(--clear-rx, 30%) var(--clear-ry, 32%) at var(--clear-x, 60%) var(--clear-y, 50%),
+      #0000002e 0%,
+      #0000002e 58%,
+      #000 100%
+    ),
+    linear-gradient(180deg, #000 0%, #000 78%, #0008 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    radial-gradient(
+      var(--clear-rx, 30%) var(--clear-ry, 32%) at var(--clear-x, 60%) var(--clear-y, 50%),
+      #0000002e 0%,
+      #0000002e 58%,
+      #000 100%
+    ),
+    linear-gradient(180deg, #000 0%, #000 78%, #0008 100%);
+  mask-composite: intersect;
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+.weather-fx.is-ready {
+  opacity: 1;
+}

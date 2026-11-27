@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="zh-CN" data-type="software" data-radius="soft" data-buttons="solid" data-motion>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#F7F2E8" />
+    <meta
+      name="description"
+      content="循一叶，识山河。在水墨长卷中探索中国名茶，按茶类浏览茶魂人物卡，读懂每杯茶的来处。"
+    />
+    <title>茶叶 CHAYE · 中国茶叶山河图鉴</title>
+    <meta name="page-type" content="software" />
+    <meta name="site-kind" content="software" />
+    <meta property="og:title" content="茶叶 CHAYE · 中国茶叶山河图鉴" />
+    <meta property="og:description" content="从产区地图认识中国名茶，翻阅茶魂人物卡，查阅冲泡参数。" />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="assets/share.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- canonical 在确认正式域名后补充。 -->
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="scroll.css" />
+    <link rel="stylesheet" href="weather.css" />
+    <link rel="stylesheet" href="tea-spirits.css" />
+    <link rel="stylesheet" href="design.css" />
+    <link rel="stylesheet" href="tea-scenes.css" />
+    <link rel="stylesheet" href="pixel-tea-tree.css" />
+    <link rel="stylesheet" href="assets/motion/motion.css" />
+    <link rel="stylesheet" href="intro.css" />
+    <link rel="stylesheet" href="scenery.css" />
+    <link rel="stylesheet" href="chapter-transitions.css" />
+    <link rel="stylesheet" href="brew-pixel.css" />
+    <script defer src="assets/vendor/gsap.min.js"></script>
+    <script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+    <script>
+      /* 开场粒子：仅在首页无锚点打开时播放；?intro=off、带章节锚点或浏览器前进后退时跳过 */
+      (function () {
+        try {
+          var h = location.hash;
+          var off = new URLSearchParams(location.search).get('intro') === 'off';
+          var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+          var back = nav && nav.type === 'back_forward';
+          var switching = history.state?.changingLanguage;
+          if (switching) history.replaceState({ ...history.state, changingLanguage: false }, '');
+          if (switching || off || back || (h && h !== '#atlas' && h !== '#home')) return;
+          var root = document.documentElement;
+          root.classList.add('intro-on', 'intro-lock');
+          /* intro.js 若未能加载，6 秒后自动撤掉黑幕，保证网站可用 */
+          setTimeout(function () {
+            if (!window.__teaIntro) root.classList.remove('intro-on', 'intro-lock');
+          }, 6000);
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="preload" as="image" href="assets/tea-scroll.gif" />
+  </head>
+  <body>
+    <!-- 开场粒子层：TEA → 茶叶 → 消散显出首屏地图，由 intro.js 驱动，结束后自动移除 -->
+    <div
+      class="tea-intro"
+      id="tea-intro"
+      role="button"
+      tabindex="0"
+      aria-label="开场动画：茶香粒子正在汇聚。点击可加速，按 Esc 跳过"
+    >
+      <canvas class="tea-intro__canvas" aria-hidden="true"></canvas>
+      <p class="tea-intro__hint" aria-hidden="true"><span>轻触继续</span></p>
+    </div>
+    <!-- Existing interactive atlas: brand palette tea-green / cinnabar / silk-white; Chinese serif + sans; preserve map, weather and nine chapters. Dealt triptych adapted to one live map; word-highlight in brew. -->
+    <a class="skip-link" href="#atlas">跳至茶叶地图</a>
+    <svg class="svg-library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="leaf-wash" x1="0" y1="0" x2="1" y2="1">
+          <stop stop-color="currentColor" stop-opacity=".75" />
+          <stop offset="1" stop-color="currentColor" stop-opacity=".15" />
+        </linearGradient>
+        <symbol id="tea-sprig" viewBox="0 0 220 360">
+          <g stroke="currentColor" stroke-width="1.2" stroke-linecap="round">
+            <path d="M106 350Q122 226 112 106Q119 61 140 23" fill="none" />
+            <path
+              d="M116 148Q54 132 34 58Q105 68 116 148ZM115 188Q165 166 196 91Q133 104 115 188ZM112 241Q53 232 17 161Q100 173 112 241ZM112 288Q173 263 207 195Q131 210 112 288ZM121 101Q111 51 151 4Q162 58 121 101Z"
+              fill="url(#leaf-wash)"
+            />
+            <g fill="none" opacity=".65">
+              <path
+                d="M116 148 47 75M115 188 180 111M112 241 34 177M112 288 190 211M121 101 147 22M79 109 78 81M77 106 54 103M146 151 154 125M148 150 172 139M71 210 66 187M71 210 46 204M153 251 159 228M153 251 179 237"
+              />
+            </g>
+          </g>
+        </symbol>
+        <symbol id="mountains" viewBox="0 0 1200 350">
+          <path
+            d="M0 320 100 213 153 245 267 94 360 222 465 151 532 220 682 52 780 182 885 100 1050 247 1140 180 1200 268V350H0Z"
+            fill="currentColor"
+            opacity=".06"
+          />
+          <path
+            d="m0 350 166-119 85 31 153-119 129 154 125-76 90 31 119-79 133 115 160-90v152Z"
+            fill="currentColor"
+            opacity=".1"
+          />
+          <path
+            d="m0 350 176-30 128-70 180 68 185-39 136 47 189-63 206 53v34Z"
+            fill="currentColor"
+            opacity=".08"
+          />
+        </symbol>
+      </defs>
+    </svg>
+    <header class="site-header">
+      <a class="brand" href="#atlas" aria-label="茶叶首页">
+        <img class="brand-mark" src="assets/chaye-mark.svg" width="62" height="62" alt="" />
+        <span class="brand-wordmark"><strong>茶叶</strong><small>CHAYE</small></span>
+      </a>
+      <nav class="header-links" aria-label="主要导航">
+        <a href="#atlas">山河寻茶</a><a href="#collection">名茶图鉴</a><a href="#green-tea">茶魂长卷</a><a href="#brew">日常茶事</a>
+      </nav>
+      <div class="header-actions">
+        <button type="button" data-language-toggle lang="en">English</button>
+        <details class="weather-menu" id="weather-menu">
+          <summary>天气 · <span id="weather-name">晴天</span></summary>
+          <div class="weather-panel">
+            <label for="weather-choice">画卷天气</label>
+            <select id="weather-choice" aria-describedby="weather-status">
+              <option value="sunny">晴天</option>
+              <option value="cloudy">阴天</option>
+              <option value="rain">雨天</option>
+              <option value="snow">雪天</option>
+            </select>
+            <fieldset class="weather-regions">
+              <legend>查询地区</legend>
+              <label for="weather-province">省级</label>
+              <select id="weather-province" disabled><option value="">选择省份</option></select>
+              <label for="weather-city">市级</label>
+              <select id="weather-city" disabled><option value="">选择地市</option></select>
+              <label for="weather-district">区县</label>
+              <select id="weather-district" disabled><option value="">选择区县</option></select>
+            </fieldset>
+            <button id="weather-location" type="button" disabled>记住地区并查询</button>
+            <p class="weather-attribution">
+              使用所选地区的公开中心坐标查询天气，地区选择存于本机。
+              <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>
+            </p>
+            <p id="weather-status" role="status">当前为手动场景。</p>
+            <button id="weather-sound" type="button" aria-pressed="false">播放自然声</button>
+            <button id="scroll-sound" type="button" aria-pressed="true">展卷声 · 开</button>
+            <p id="weather-sound-status" role="status"></p>
+          </div>
+        </details>
+        <button id="motion-toggle" aria-pressed="false">静止画卷</button
+        ><button data-action="search" aria-label="搜索茶叶">
+          <svg viewBox="0 0 24 24">
+            <circle cx="10.5" cy="10.5" r="6.5" />
+            <path d="m16 16 5 5" />
+          </svg>
+        </button>
+      </div>
+    </header>
+    <nav class="chapter-nav" aria-label="画卷章节">
+      <span class="scroll-cord" aria-hidden="true"></span>
+      <a href="#atlas" class="active" aria-current="location"><span>寻茶</span><i></i></a>
+      <a href="#collection"><span>图鉴</span><i></i></a>
+      <!-- 茶类入口与茶类章节由同一份数据生成。 -->
+      <a href="#brew"><span>一盏</span><i></i></a>
+    </nav>
+    <main id="home">
+      <!-- 首屏：GIF 背景和交互地图 -->
+      <section class="atlas-chapter chapter hero" id="atlas" data-enter aria-labelledby="hero-title">
+        <img
+          class="atlas-background"
+          id="atlas-background"
+          src="assets/tea-scroll.gif"
+          alt="水彩茶叶与四列茶诗环绕中央留白"
+          width="446"
+          height="240"
+          fetchpriority="high"
+        />
+        <!-- 天气只画在左右边缘，位于 GIF 与地图之间。 -->
+        <div class="weather-layer" id="weather-layer" data-weather="sunny" aria-hidden="true">
+          <div class="weather-edge weather-edge-left"></div>
+          <div class="weather-edge weather-edge-right"></div>
+        </div>
+        <div class="atlas-content wrap">
+          <div class="atlas-heading">
+            <p class="chapter-kicker">一叶入山河 · 中国茶文化</p>
+            <h1 id="hero-title" data-enter-whole>中国茶叶<span>山河图鉴</span></h1>
+            <i class="hero-divider" aria-hidden="true"></i>
+            <p class="atlas-subtitle">从一片茶叶，认识它生长的山川。<br />点选产区，查阅茶名、风味与泡法。</p>
+            <a class="hero-action btn" href="#collection">查看茶叶图鉴 <span aria-hidden="true">↗</span></a>
+            <p class="hero-index">CHAYE / THE TEA ATLAS</p>
+          </div>
+          <div class="map-area">
+            <!-- 纯装饰：地图背后的宣纸光晕、罗盘刻度与印章，不接收任何点击 -->
+            <div class="map-halo" aria-hidden="true">
+              <svg class="map-compass" viewBox="-400 -400 800 800" preserveAspectRatio="xMidYMid meet">
+                <g class="map-compass-spin">
+                  <circle r="374" class="compass-line" />
+                  <circle r="366" class="compass-line compass-faint" />
+                  <circle r="344" class="compass-ticks-minor" />
+                  <circle r="340" class="compass-ticks-major" />
+                  <circle r="304" class="compass-dots" />
+                  <circle r="236" class="compass-line compass-faint" />
+                </g>
+                <g class="compass-marks">
+                  <path d="M0-392 6-380 0-372-6-380Z" class="compass-north" />
+                  <text x="0" y="-352">北</text>
+                  <text x="356" y="6">东</text>
+                  <text x="0" y="366">南</text>
+                  <text x="-356" y="6">西</text>
+                </g>
+              </svg>
+              <span class="map-seal">山河茶图</span>
+            </div>
+            <div class="map-canvas" id="map-canvas">
+              <svg
+                id="china-map"
+                viewBox="0 0 700 570"
+                role="group"
+                aria-label="中国茶叶产区交互地图"
+              ></svg>
+              <p id="map-loading" class="map-loading">正在展开山河茶卷…</p>
+            </div>
+          </div>
+          <div class="atlas-bottom">
+            <p class="map-instruction" id="map-instruction">
+              点选省份，查看产区名录 <span>悬停省份可查看茶名</span>
+            </p>
+            <div class="atlas-filters" aria-label="按茶类探索">
+              <span class="filter-lead">择一味茶</span>
+              <div class="filter-buttons" id="type-filters"></div>
+              <details class="extra-filter">
+                <summary>更多茶类</summary>
+                <div id="extra-type-filters"></div>
+              </details>
+            </div>
+            <p class="atlas-count">
+              <span id="province-total">20</span> 方茶乡 <i>·</i>
+              <span id="tea-total">97</span> 味茶香 <i>·</i>
+              <span id="filter-caption">山河入盏，各有风味</span>
+            </p>
+            <a class="scroll-cue" href="#collection"><span>向下展卷</span><i>⌄</i></a>
+          </div>
+        </div>
+        <div class="map-source">
+          地理数据：阿里云 DataV · 产区示意 <button data-action="sources">来源说明</button>
+        </div>
+        <div id="orbit-status" class="sr-only" role="status" aria-live="polite"></div>
+      </section>
+      <div id="tea-orbit" class="tea-orbit" aria-hidden="true" hidden></div>
+      <!-- 图鉴：搜索、筛选和详情入口 -->
+      <section
+        class="collection-chapter chapter"
+        id="collection"
+        aria-labelledby="collection-title"
+      >
+        <svg class="chapter-mountains" aria-hidden="true"><use href="#mountains" /></svg>
+        <div class="chapter-inner wrap">
+          <div class="chapter-heading">
+            <span class="chapter-number">壹</span>
+            <p class="chapter-kicker">名茶图鉴</p>
+            <h2 id="collection-title">识茶，从这一盏开始</h2>
+            <p>按茶名、产地与风味，找到想认识的茶。</p>
+          </div>
+          <div class="catalogue-bar">
+            <label class="search-field"
+              ><span class="search-caption">寻茶</span><svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="10.5" cy="10.5" r="6.5" />
+                <path d="m16 16 5 5" /></svg
+              ><input
+                id="tea-search"
+                type="search"
+                placeholder="搜索茶名、产地或风味"
+                aria-label="搜索茶叶" /></label
+            ><label class="province-select"
+              ><span>产地</span
+              ><select id="province-filter" aria-label="选择产区"></select></label
+            ><button class="text-button" id="browse-all">展开全部名茶 ↗</button>
+          </div>
+          <div class="catalogue-types" id="collection-filters" aria-label="图鉴茶类筛选"></div>
+          <div class="result-line">
+            <span id="results-count" aria-live="polite"></span
+            ><button id="reset-filters" class="text-button" hidden>清除筛选 ×</button>
+          </div>
+          <div id="tea-grid" class="tea-grid"></div>
+          <div class="more-row">
+            <button class="ink-button" id="load-more">再识几味茶 <span>↓</span></button>
+          </div>
+        </div>
+      </section>
+      <div id="tea-chapters"></div>
+      <section class="brew-chapter chapter" id="brew" aria-labelledby="brew-title">
+        <svg class="chapter-mountains" aria-hidden="true"><use href="#mountains" /></svg>
+        <div class="chapter-inner brew-inner wrap">
+          <div class="brew-intro">
+            <span class="chapter-number">终卷</span>
+            <p class="chapter-kicker">日常茶事</p>
+            <h2 id="brew-title">一盏好茶，<br />从容冲泡。</h2>
+            <p>选好茶类，查看水温与投茶量。<br />把握出汤时间，也找到自己的口味。</p>
+            <label
+              >今日饮
+              <select id="brew-type" aria-label="冲泡茶类"></select></label
+            ><small>盖碗冲泡参考起点，请按茶叶与个人口味调整。</small>
+          </div>
+          <div class="brew-panel">
+            <div class="brew-params" id="brew-params"></div>
+            <div class="brew-stage">
+              <div class="brew-stage-controls">
+                <div class="timer-row">
+                  <div class="timer-display" id="timer-display" role="timer">00:20</div>
+                  <div class="timer-actions">
+                    <button class="ink-button" id="timer-start">开始计时 <span>▷</span></button
+                    ><button class="text-button" id="timer-reset">重新开始</button>
+                  </div>
+                </div>
+                <p class="timer-note" id="timer-note" aria-live="polite">水已备好，等你开始。</p>
+              </div>
+              <!-- 像素茶席：紫砂壶、炭炉、青花杯，随所选茶类与计时进度变化，由 brew-pixel.js 绘制 -->
+              <div class="brew-pixel">
+                <canvas id="brew-pixel" role="img" aria-label="像素茶席：紫砂壶、炭炉与青花杯"></canvas>
+              </div>
+            </div>
+            <div class="brew-quote" data-moment="word-highlight"><p data-words>识茶性，择水温，候茶汤。</p><span>茶叶 · 日常茶事</span></div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <a class="brand" href="#atlas" aria-label="茶叶首页"><img class="brand-mark" src="assets/chaye-mark.svg" width="52" height="52" alt="" /><span class="brand-wordmark"><strong>茶叶</strong><small>CHAYE</small></span></a>
+      <p>中国茶叶 · 产区、风味与日常茶事</p>
+      <button data-action="sources">关于茶叶与资料来源 ↗</button
+      ><small>2026 · 为每一个对茶好奇的人而作</small>
+    </footer>
+    <dialog id="detail-dialog" aria-labelledby="dialog-title">
+      <button class="dialog-close" aria-label="关闭详情">×</button>
+      <div id="dialog-content"></div>
+    </dialog>
+    <div class="toast" id="toast" role="status" hidden></div>
+    <script type="module" src="page-language.js"></script>
+    <script type="module" src="intro.js"></script>
+    <script type="module" src="app.js"></script>
+    <script type="module" src="weather.js"></script>
+    <script type="module" src="weather-fx.js"></script>
+    <script type="module" src="assets/motion/motion.js"></script>
+    <script type="module" src="assets/moments/moments.js"></script>
+  </body>
+</html>
