@@ -27,7 +27,7 @@ export const englishText = value => messages[value] ?? reading[value] ?? value;
 export const t = value => english ? englishText(value) : value;
 
 // Translate only displayed text and presentation attributes, never keys, inputs or URLs.
-export function localize(root) {
+export function localize(root, translate = t) {
   if (!english || !root) return;
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {
     acceptNode(node) {
@@ -38,13 +38,14 @@ export function localize(root) {
   do {
     if (node.nodeType === Node.TEXT_NODE) {
       const key = node.data.trim();
-      const translated = t(key);
+      const translated = translate(key);
       if (key !== translated) node.data = node.data.replace(key, () => translated);
     } else if (node.nodeType === Node.ELEMENT_NODE) {
       for (const key of ['aria-label','aria-description','alt','title','placeholder','content']) {
         if (node.hasAttribute(key)) {
           const value = node.getAttribute(key);
-          if (t(value) !== value) node.setAttribute(key, t(value));
+          const translated = translate(value);
+          if (translated !== value) node.setAttribute(key, translated);
         }
       }
     }
@@ -59,9 +60,19 @@ export function localizedUrl(href) {
   return path + (path.includes('?') ? '&' : '?') + 'lang=' + override + (hash ? '#' + hash : '');
 }
 
-export function initPageLanguage() {
+export function followLanguagePreference() {
+  window.addEventListener('storage', event => {
+    if (event.key !== storageKey || !['zh', 'en'].includes(event.newValue) || event.newValue === language) return;
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(history.state, '', url);
+    location.reload();
+  });
+}
+
+export function initPageLanguage(translate = t) {
   document.documentElement.lang = english ? 'en' : 'zh-CN';
-  localize(document.documentElement);
+  localize(document.documentElement, translate);
   const button = document.querySelector('[data-language-toggle]');
   if (button) {
     const next = english ? 'zh' : 'en';

@@ -37,6 +37,32 @@ function cardMarkup(tea) {
     </a>`;
 }
 
+function pagerMarkup(chapter) {
+  if (chapter.volumes.length < 2) return '';
+  return `<div class="volume-pager">
+    <button type="button" data-step="-1" aria-controls="cards-${chapter.id}">${english ? 'Previous' : '上一卷'}</button>
+    <button type="button" data-step="1" aria-controls="cards-${chapter.id}">${english ? 'Next volume' : '下一卷'} <b aria-hidden="true">→</b></button>
+  </div>`;
+}
+
+// 换卷只更新卡列和卷标，背景、茶树、章节导航继续沿用同一组节点。
+function showVolume(section, chapter, number) {
+  const entries = chapter.volumes[number - 1];
+  const grid = section.querySelector('.spirit-strips');
+  grid.classList.toggle('botanical-strips', entries.every(entry => !entry.image));
+  grid.style.setProperty('--entry-count', entries.length);
+  grid.innerHTML = entries.map(cardMarkup).join('');
+  localize(grid);
+  section.dataset.volume = number;
+  section.querySelector('.volume-status').textContent = english
+    ? `Volume ${number} / ${chapter.volumes.length} · ${chapter.entries.length} teas`
+    : `第 ${number} / ${chapter.volumes.length} 卷 · 共 ${chapter.entries.length} 味`;
+  if (chapter.volumes.length > 1) {
+    section.querySelector('[data-step="-1"]').disabled = number === 1;
+    section.querySelector('[data-step="1"]').disabled = number === chapter.volumes.length;
+  }
+}
+
 export function renderTeaChapters() {
   // 卡槽高低错落（奇数卷左起、偶数卷右起，见 design.css），数据统一从茶类名录读取。
   // 每卷的循环动效小景由 tea-scenes.js 生成，位于内容层之下。
@@ -54,13 +80,43 @@ export function renderTeaChapters() {
           ${chapter.subtitle ? `<p class="season-subtitle">${t(chapter.subtitle)}</p>` : ''}
         </div>
         <div class="spirit-stage">
-          <div class="season-strips spirit-strips ${chapter.cards ? '' : 'botanical-strips'}" style="--entry-count:${chapter.entries.length}">${chapter.entries.map(cardMarkup).join('')}</div>
+          <div class="season-strips spirit-strips" id="cards-${chapter.id}"></div>
           ${treeMarkup(chapter, index)}
         </div>
-        <div class="chapter-end"><span>${english ? `Tea spirits / ${chapter.entries.length} ${t(chapter.name).toLowerCase()} entries` : `茶魂长卷 / ${chapter.entries.length} 味${chapter.name}`}</span><a href="#${teaChapters[index + 1]?.id || 'brew'}">${teaChapters[index + 1] ? (english ? `Next · ${t(teaChapters[index + 1].name)}` : `下一卷 · ${teaChapters[index + 1].name}`) : t('查看冲泡参考')} ↗</a></div>
+        <div class="chapter-end">
+          <span class="volume-status" aria-live="polite" aria-atomic="true"></span>
+          ${pagerMarkup(chapter)}
+          <a href="#${teaChapters[index + 1]?.id || 'brew'}">${teaChapters[index + 1] ? (english ? `Explore ${t(teaChapters[index + 1].name)}` : `前往${teaChapters[index + 1].name}`) : t('查看冲泡参考')} ↗</a>
+        </div>
       </div>
     </section>`).join('');
   localize(root);
+  const params = new URLSearchParams(location.search);
+  for (const chapter of teaChapters) {
+    const section = document.getElementById(chapter.id);
+    const initial = Number(params.get(chapter.id));
+    const valid = Number.isInteger(initial) && initial >= 1 && initial <= chapter.volumes.length;
+    showVolume(section, chapter, valid ? initial : 1);
+    section.querySelector('.volume-pager')?.addEventListener('click', event => {
+      const button = event.target.closest('button[data-step]');
+      if (!button || button.disabled) return;
+      const number = Number(section.dataset.volume) + Number(button.dataset.step);
+      showVolume(section, chapter, number);
+
+      // 将各茶类的卷号记入本页地址，刷新和浏览器返回时都能找到原卷。
+      const url = new URL(location.href);
+      if (number === 1) url.searchParams.delete(chapter.id);
+      else url.searchParams.set(chapter.id, number);
+      url.hash = chapter.id;
+      history.replaceState(history.state, '', url);
+
+      const first = section.querySelector('.season-strip');
+      first.focus({ preventScroll: true });
+      if (first.getBoundingClientRect().bottom <= 0) {
+        first.scrollIntoView({ block: 'center', behavior: 'instant' });
+      }
+    });
+  }
   startTeaScenes(root);
   mountTeaTrees(root);
   installCardHover(root);

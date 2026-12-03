@@ -1,3 +1,4 @@
+import { readWeather, rememberWeather } from './weather-selection.js';
 import { english, t } from './locale.js';
 import { createNatureSound } from './nature-sound.js';
 import { createWeatherPicker } from './weather-picker.js';
@@ -83,6 +84,7 @@ function initWeather() {
 
   function showScene(nextScene, message) {
     scene = nextScene;
+    rememberWeather(scene);
     const { label, particles } = scenes[scene];
     layer.dataset.weather = scene;
     name.textContent = t(label);
@@ -164,6 +166,7 @@ function initWeather() {
     else locationButton.disabled = !picker.selection();
   }
 
+  showScene(readWeather(), '当前为手动场景。');
   void restoreRegion();
 
   soundButton.addEventListener('click', async () => {
@@ -201,3 +204,4 @@ function initWeather() {
 }
 
 if (typeof document !== 'undefined' && document.querySelector('#weather-layer')) initWeather();
+

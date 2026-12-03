@@ -155,6 +155,48 @@ body { background: var(--paper); }
 .botanical-strips .spirit-placeholder h3 { top: 28px; right: 24px; font-size: 24px; }
 .chapter-end { margin-top: 40px; border-top: 1px solid var(--line); padding-top: 16px; display: flex; justify-content: space-between; color: var(--muted); font: 12px var(--font-text); }
 .chapter-end a { display: flex; align-items: center; min-height: 44px; color: var(--green); }
+/* 卷内翻页采用茶墨实底，跨茶类的链接沿用原有淡色样式。 */
+#tea-chapters .chapter-end {
+  flex-wrap: wrap;
+  gap: 10px 16px;
+}
+#tea-chapters .chapter-end .volume-pager {
+  padding: 3px;
+  gap: 4px;
+  border: 1px solid color-mix(in srgb, var(--season-ink) 40%, transparent);
+}
+.volume-pager button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--season-ink);
+  font: 600 16px var(--serif);
+  cursor: pointer;
+}
+.volume-pager button[data-step="1"]:enabled {
+  color: #fffaf0;
+  background: var(--season-ink);
+}
+.volume-pager button:enabled:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.volume-pager button:disabled {
+  opacity: .48;
+  cursor: default;
+}
+@media (max-width: 760px) {
+  #tea-chapters .chapter-end .volume-pager {
+    order: -1;
+    margin-inline: auto;
+  }
+  #tea-chapters .chapter-end:has(.volume-pager)::before {
+    content: "";
+    flex-basis: 100%;
+  }
+}
 .brew-chapter { background: #e2e8dc; display: flex; align-items: center; }
 .brew-inner { grid-template-columns: 1fr 1fr; gap: 80px; }
 .brew-intro .chapter-number { transform: none; border-radius: 2px; }

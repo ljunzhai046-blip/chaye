@@ -157,10 +157,14 @@
     </header>
     <nav class="chapter-nav" aria-label="画卷章节">
       <span class="scroll-cord" aria-hidden="true"></span>
-      <a href="#atlas" class="active" aria-current="location"><span>寻茶</span><i></i></a>
-      <a href="#collection"><span>图鉴</span><i></i></a>
-      <!-- 茶类入口与茶类章节由同一份数据生成。 -->
-      <a href="#brew"><span>一盏</span><i></i></a>
+      <div id="chapter-links">
+        <a href="#atlas" class="active" aria-current="location"><span>寻茶</span><i></i></a>
+        <a href="#collection"><span>图鉴</span><i></i></a>
+        <!-- 茶类入口与茶类章节由同一份数据生成。 -->
+        <a href="#brew"><span>一盏</span><i></i></a>
+      </div>
+      <button type="button" class="scroll-roller" aria-controls="chapter-links" aria-expanded="true"
+        aria-label="收起画卷" title="收起画卷"></button>
     </nav>
     <main id="home">
       <!-- 首屏：GIF 背景和交互地图 -->

@@ -2,10 +2,13 @@ import { t, localizedUrl, localize } from './locale.js';
 import { detailCopy, spiritEntries, spiritDetailUrl, teaChapters } from './tea-spirit-data.js';
 import { teaDisplayName } from './tea-labels.js';
 import { slips, teaBooks } from './tea-slip-data.js';
+import { installValleyEntryFx } from './valley-entry-fx.js';
 
 const $ = selector => document.querySelector(selector);
 const stage = $('#spirit-art');
 $('.detail-header .brand').href = localizedUrl('./');
+const valleyEntry = $('.valley-entry');
+valleyEntry.href = localizedUrl(valleyEntry.getAttribute('href'));
 const gsap = window.gsap;
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 const turn = Math.PI * 2;
@@ -86,7 +89,9 @@ function layout(animate = false) {
 function mountCards(chapter, tea) {
   nodes.forEach(node => node.remove());
   nodes.clear();
-  peers = chapter.entries.filter(entry => entry !== tea).slice(0, 5);
+  // 星盘只展示所在卷，末卷不足六张时按实际数量排布。
+  peers = chapter.volumes[tea.volume - 1].filter(entry => entry !== tea);
+  $('#dial-prev').disabled = $('#dial-next').disabled = peers.length === 0;
   angle = 0;
   for (const entry of [tea, ...peers]) {
     const name = teaDisplayName(entry.name);
@@ -182,7 +187,8 @@ function render(animate = false) {
   $('#mansion-name').textContent = t(mansions[chapter.id]);
   $('#spirit-title').textContent = teaDisplayName(tea.name);
   $('#spirit-family').textContent = t(tea.family) + '  /  ' + t('茶魂人物卡');
-  $('#spirit-back').href = localizedUrl('./#' + chapter.id);
+  const volumeQuery = tea.volume > 1 ? '?' + chapter.id + '=' + tea.volume : '';
+  $('#spirit-back').href = localizedUrl('./' + volumeQuery + '#' + chapter.id);
   document.title = teaDisplayName(tea.name) + (topic ? ' · ' + t(topic[1]) : '') + ' · ' + t('茶魂');
   if (topic) showBook(tea, ...topic, animate);
   else {
@@ -194,6 +200,7 @@ function render(animate = false) {
 }
 
 function rotate(step) {
+  if (!peers.length) return;
   gsap?.ticker.remove(orbitTick);
   exchange?.kill();
   exchange = null;
@@ -280,4 +287,5 @@ document.addEventListener('visibilitychange', syncMotion);
 reduced.addEventListener('change', () => {
   opening?.progress(1); spinning?.progress(1); exchange?.progress(1); layout(); syncMotion();
 });
+installValleyEntryFx($('#valley-entry-stage'), $('#card-view'));
 render();

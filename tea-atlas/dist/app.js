@@ -686,6 +686,22 @@ window.addEventListener('scroll', hideTooltip, { passive: true });
 window.addEventListener('blur', hideTooltip);
 window.addEventListener('resize', hideTooltip);
 renderTeaChapters();
+const roller = $('.scroll-roller');
+const chapterLinks = $('#chapter-links');
+function setScrollExpanded(expanded) {
+  chapterLinks.inert = !expanded;
+  roller.setAttribute('aria-expanded', String(expanded));
+  roller.title = tr(expanded ? '收起画卷' : '展开画卷');
+  roller.setAttribute('aria-label', roller.title);
+}
+roller.addEventListener('click', () => {
+  roller.parentElement.classList.add('scroll-operated');
+  setScrollExpanded(chapterLinks.inert);
+});
+// 窄屏改用底部横栏，章节链接应立即恢复可用。
+window.matchMedia('(max-width: 760px)').addEventListener('change', ({ matches }) => {
+  if (matches) setScrollExpanded(true);
+});
 installChapterTransitions();
 installChapterScroll();
 setMotion(motionPaused);

@@ -3,7 +3,6 @@
   "private": true,
   "scripts": {
     "start": "npm --prefix tea-atlas start",
-    "dev": "npm --prefix tea-atlas run dev",
-    "check": "npm --prefix tea-atlas run check"
+    "dev": "npm --prefix tea-atlas run dev"
   }
 }

@@ -5,7 +5,7 @@ import { teaFamily } from './explore.js';
 // 顺序决定首页章节和导航顺序。牌面文件位于 assets/tea-spirits/茶类/。
 // 默认使用「茶名.webp」。换成 PNG 或其他文件名时，在这里写实际文件名（含扩展名）。
 const cardImageFiles = {
-  信阳毛尖: '信阳毛尖.png',
+
 };
 
 // 想填详情正文时，在下方 detailCopy 中以茶名为键添加文字。
@@ -39,6 +39,7 @@ const families = [
   {
     id: 'puer-tea',
     name: '普洱茶',
+    catalogueFamily: '普洱',
     ink: '#76513b',
     paper: '#f2e7d5',
     subtitle: '循着茶香，走进云南山林。',
@@ -52,18 +53,62 @@ const families = [
     subtitle: '花香与焙火香，各有一味。',
     cards: ['安溪铁观音', '凤凰单丛', '冻顶乌龙', '东方美人', '文山包种', '漳平水仙'],
   },
-  { id: 'white-tea', name: '白茶', ink: '#506044', paper: '#eef0e7' },
-  { id: 'rock-tea', name: '岩茶', ink: '#894c3d', paper: '#f1e5dc' },
-  { id: 'yellow-tea', name: '黄茶', ink: '#79612f', paper: '#f3ecd4' },
-  { id: 'dark-tea', name: '黑茶', ink: '#654d3b', paper: '#eae5dd' },
-  { id: 'flower-tea', name: '花茶', ink: '#815342', paper: '#f1e9df' },
+  {
+    id: 'white-tea',
+    name: '白茶',
+    ink: '#506044',
+    paper: '#eef0e7',
+    cards: ['福鼎白茶', '白毫银针', '白牡丹', '云南大白茶', '海南大叶白茶'],
+  },
+  {
+    id: 'rock-tea',
+    name: '岩茶',
+    ink: '#894c3d',
+    paper: '#f1e5dc',
+    cards: ['武夷岩茶', '大红袍'],
+  },
+  {
+    id: 'yellow-tea',
+    name: '黄茶',
+    ink: '#79612f',
+    paper: '#f3ecd4',
+    cards: ['温州黄汤', '霍山黄芽', '君山银针', '蒙顶黄芽'],
+  },
+  {
+    id: 'dark-tea',
+    name: '黑茶',
+    ink: '#654d3b',
+    paper: '#eae5dd',
+    cards: ['赤壁青砖茶', '安化黑茶', '六堡茶', '雅安藏茶'],
+  },
+  {
+    id: 'flower-tea',
+    name: '花茶',
+    ink: '#815342',
+    paper: '#f1e9df',
+    cards: ['福州茉莉花茶', '横州茉莉花茶'],
+  },
 ];
 
-// 有图的章节以实际交付的茶魂卡为准。占位章节复用图鉴里已收录的茶名。
+// 每卷最多六味。已绘人物卡在前，其余依图鉴顺序补入，同名茶只收一次。
+const teasPerVolume = 6;
 export const teaChapters = families.map((family) => {
-  const names = family.cards ?? teas
-    .filter((tea) => teaFamily(tea) === family.name)
+  const illustrated = new Set(family.cards);
+  const catalogueNames = teas
+    .filter((tea) => teaFamily(tea) === (family.catalogueFamily ?? family.name))
     .map((tea) => tea.name);
+  const names = [...new Set([...illustrated, ...catalogueNames])];
+  const entries = names.map((name, index) => ({
+    name,
+    family: family.name,
+    chapterId: family.id,
+    volume: Math.floor(index / teasPerVolume) + 1,
+    image: illustrated.has(name) ? cardImageUrl(family.name, name) : '',
+  }));
+  const volumes = [];
+  for (let start = 0; start < entries.length; start += teasPerVolume) {
+    volumes.push(entries.slice(start, start + teasPerVolume));
+  }
   return {
     ...family,
     // 绿茶沿用首页的茶芽，其余茶类按章节 ID 对应自己的 SVG。
@@ -71,12 +116,8 @@ export const teaChapters = families.map((family) => {
     // 章节背景按章节 ID 对应 assets/tea-backgrounds/ 下的图片，
     // 由 scripts/build-tea-backgrounds.ps1 从 素材集/茶叶四季背景 生成。
     background: `assets/tea-backgrounds/${family.id}.jpg`,
-    entries: names.map((name) => ({
-      name,
-      family: family.name,
-      chapterId: family.id,
-      image: family.cards ? cardImageUrl(family.name, name) : '',
-    })),
+    entries,
+    volumes,
   };
 });
 

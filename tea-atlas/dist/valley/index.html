@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="../assets/favicon.svg"><title>茶谷漫游 · 茶叶</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#172f29;color:#fff8de;font:16px/1.6 "Songti SC",serif}canvas{display:block;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}nav,footer,#status{position:fixed;z-index:9}nav{inset:0 0 auto;display:flex;justify-content:space-between;padding:1rem 4vw;background:linear-gradient(#12251eb0,transparent)}a,button{color:inherit}footer{inset:auto 0 0;display:flex;justify-content:space-between;align-items:end;padding:1rem 4vw;background:linear-gradient(transparent,#12251ee6);pointer-events:none}button{background:#234939b3;border:1px solid #fffa;border-radius:2px;padding:.55em .9em;font:inherit;touch-action:none}#pad{display:flex;gap:6px;pointer-events:auto}#status{inset:50% auto auto 50%;transform:translate(-50%,-50%);background:#193b30;padding:.6em 1em}small{display:block}a:focus-visible,button:focus-visible{outline:2px solid white}@media(max-width:640px){footer{align-items:center;flex-direction:column;gap:.5em}}
+.valley-controls{display:flex;align-items:center;gap:.65rem}.valley-controls select,.valley-controls button{border:1px solid #fff7;border-radius:.3rem;background:#18362de0;color:#fff8de;padding:.35em .55em;font:inherit}.valley-controls select{cursor:pointer}.valley-controls a{margin-left:.45rem}#sound[aria-pressed=true]{background:#4d6240}nav{align-items:center;gap:.5rem} @media(max-width:520px){nav{padding:.7rem 3vw;font-size:14px}.valley-controls{gap:.35rem}.valley-controls a{margin-left:.1rem}}
+</style>
+<link rel="stylesheet" href="./tea-quest.css">
+<script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/examples/jsm/","@sparkjsdev/spark":"./vendor/@sparkjsdev/spark/dist/spark.module.min.js"}}</script></head>
+<body><main id="app" aria-label="茶谷三维场景"></main><nav><span>茶谷漫游</span><div class="valley-controls"><select id="weather" aria-label="茶谷天气"><option value="sunny">晴天</option><option value="cloudy">阴天</option><option value="rain">雨天</option><option value="snow">雪天</option></select><button id="sound" type="button" aria-pressed="false" disabled>开启环境音</button><a id="back" href="../index.html">返回茶卷</a></div></nav>
+<div id="status" role="status">正在载入茶谷…</div><footer><span><time id="time"></time><small>拖动环视 · WASD 或方向键行走</small></span><div id="pad" aria-label="行走"><button data-move="KeyA" aria-label="左移">←</button><button data-move="KeyW" aria-label="前进">↑</button><button data-move="KeyS" aria-label="后退">↓</button><button data-move="KeyD" aria-label="右移">→</button></div></footer>
+<script type="module">
+import {readWeather,rememberWeather} from '../weather-selection.js';
+import {valleyAmbience} from './ambience.js';
+import {initPageLanguage,localizedUrl,followLanguagePreference} from '../locale.js';
+import {valleyText} from './valley-language.js';
+initPageLanguage(valleyText);
+followLanguagePreference();
+const weather=document.querySelector('#weather');
+weather.value=readWeather();
+weather.onchange=()=>rememberWeather(weather.value);
+const back=document.querySelector('#back');
+const source=document.referrer && new URL(document.referrer);
+if(source && source.origin===location.origin && source.pathname.endsWith('/tea-detail.html')){
+  source.searchParams.delete('lang');
+  history.replaceState({...history.state,valleyReturn:source.pathname+source.search+source.hash},'');
+}
+back.href=localizedUrl(history.state?.valleyReturn ?? back.getAttribute('href'));
+const status=document.querySelector('#status');
+try {
+ const {TeaValley}=await import('./tea-valley-controller.js');
+ const valley=new TeaValley({container:document.querySelector('#app')});
+ await valley.init();status.hidden=true;
+ window.__teaValley=valley;
+ valley.weather=weather.value;
+ weather.addEventListener('change',()=>{valley.weather=weather.value;});
+ const sound=document.querySelector('#sound');
+ const toggle=valleyAmbience(valley);
+ sound.disabled=false;
+ sound.onclick=async()=>{
+   sound.disabled=true;
+   try{
+     const on=await toggle();
+     sound.setAttribute('aria-pressed',String(on));
+     sound.textContent=valleyText(on?'关闭环境音':'开启环境音');
+   }catch{sound.textContent=valleyText('重试环境音');}
+   finally{sound.disabled=false;}
+ };
+ const clock=document.querySelector('#time');
+ const display=()=>{const minutes=Math.floor(valley.hour*60);clock.textContent=[Math.floor(minutes/60),minutes%60].map(n=>String(n).padStart(2,'0')).join(':');};
+ display();setInterval(display,1000);
+} catch(error){console.error(error);status.textContent=valleyText('茶谷载入失败，请确认浏览器已启用 WebGL2 后刷新。');}
+</script></body></html>
+

@@ -1,7 +1,0 @@
-.openai/
-.taste-skill/
-node_modules/
-/.qa-tools/
-/.video-tools/
-/.playwright-cli/
-/tea-atlas-*.tar.gz

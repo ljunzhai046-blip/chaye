@@ -1,0 +1,53 @@
+.tea-quest{position:fixed;z-index:13;left:clamp(.7rem,4vw,3.5rem);top:4.6rem;width:min(19rem,84vw);pointer-events:none;color:#f4ebcf;font:15px/1.55 "Songti SC",serif}
+.tea-quest-toggle,.tea-work-action{pointer-events:auto;background:#19382ef2;border:1px solid #ab9565;border-radius:3px;padding:.45rem .85rem;color:#f6eac7;font:inherit;cursor:pointer}
+.tea-quest section{pointer-events:auto;max-height:53vh;overflow:auto;background:#10261ff5;border:1px solid #7e7354;border-radius:3px;margin-top:.35rem;padding:.7rem 1rem;overscroll-behavior:contain}
+.tea-quest h2{font-size:1.03rem;font-weight:600;line-height:1.5;margin:0 0 .5rem}
+.tea-quest ol{margin:0;padding:0;list-style:none}
+.tea-quest li{padding:.25rem 0;color:#b3bcb1}
+.tea-quest li::before{content:'○';margin-right:.55em}
+.tea-quest li[data-state=current]{color:#ffe1a1}
+.tea-quest li[data-state=current]::before{content:'›'}
+.tea-quest li[data-state=done]::before{content:'✓';color:#a5c694}
+.tea-quest small{display:block;padding-left:1.25em;line-height:1.6}
+.tea-quest [hidden]{display:none}
+.tea-quest-status:not(:empty){display:inline-block;background:#122a23eb;margin-top:.4rem;padding:.38rem .7rem;border-radius:2px;font-size:.88rem}
+.tea-work-action{position:fixed;z-index:12;transform:translate(-50%,-100%);white-space:nowrap;box-shadow:0 3px 12px #0006}
+@media(max-width:560px){.tea-quest{top:3.5rem;font-size:14px}.tea-quest section{max-height:41vh}}
+.farewell [hidden]{display:none}
+.farewell button{font:inherit;color:#f6e9c5;cursor:pointer;background:#152d25ed;border:1px solid #a99462;border-radius:3px}
+.farewell-call,.farewell-tools{position:fixed;z-index:16}
+.farewell-call{transform:translate(-50%,-100%);padding:.35rem .8rem}
+.farewell-tools{bottom:5rem;right:4vw;display:flex;align-items:center;gap:.55rem}
+.farewell-book{display:flex;align-items:center;gap:.6rem}
+.farewell-book i{display:inline-block;width:1.9rem;height:1.45rem;transform:rotate(-7deg);border-radius:12%;background:linear-gradient(transparent 20%,#695034 21% 26%,transparent 27% 74%,#695034 75% 80%,transparent 81%),repeating-linear-gradient(90deg,#c39f65 0 3px,#e4c389 3px 5px,#816944 5px 6px)}
+.farewell-shot{position:fixed;inset:0;z-index:35;background:linear-gradient(0deg,#09170e70,transparent 30%);display:grid;align-items:end;justify-items:center}
+.farewell-playing nav,.farewell-playing footer,.farewell-playing .tea-quest,.farewell-playing .qin-hint{visibility:hidden}
+.farewell .farewell-line{width:min(43rem,92vw);padding:1rem 1.4rem;margin-bottom:3vh;text-align:left;line-height:1.7;background:#11271ff2}
+.farewell-line strong,.farewell-line span,.farewell-line small{display:block}
+.farewell-line strong{color:#e5c78d}.farewell-line small{text-align:right;color:#c3ad7d}
+.farewell-record{color:#f6edd4;background:#192e25;border:1px solid #aa9568;border-radius:.4rem;width:min(42rem,90vw);box-sizing:border-box;max-height:92vh;overflow:auto;padding:clamp(1rem,4vw,2rem)}
+.farewell-record::backdrop{background:#05110ec9}.farewell-record h2{margin:0 0 1rem;color:#ddc38d}
+.record-page{display:grid;grid-template-columns:minmax(5rem,36%) 1fr;align-items:center;gap:clamp(.8rem,3vw,2rem)}
+.record-page img{width:100%;max-height:55vh;object-fit:contain}.record-page p{line-height:1.85}.record-close{position:absolute;right:1rem;top:.8rem}
+.farewell-record .farewell-exit{display:block;margin:1rem 0 0 auto}
+
+.tea-work-action{left:var(--action-x)}
+.tea-work-action:lang(en){
+  width:max-content;
+  max-width:min(16rem,90vw);
+  white-space:normal;
+  left:clamp(min(8rem,45vw),var(--action-x),max(calc(100% - 8rem),55vw));
+}
+.qin-hint:lang(en){
+  width:max-content;
+  max-width:calc(100vw - 1.5rem);
+  white-space:normal;
+  text-align:center;
+  letter-spacing:.04em;
+}
+.qin-scene:lang(en) .qin-scene__text{letter-spacing:.02em;line-height:1.65}
+@media(max-width:380px){
+  nav:lang(en){font-size:13px;padding:.45rem 3vw}
+  .valley-controls:lang(en){gap:.25rem}
+  .valley-controls:lang(en) :is(select,button){padding:.3em}
+}
